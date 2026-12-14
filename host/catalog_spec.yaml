@@ -1,0 +1,51 @@
+# SameStop signal catalog spec -> generated VSS 3.0 JSON for QPP (samestop catalog).
+# owner: replay = written only by the replay (playback-connector); anything else = the QNX service that writes it.
+# Names: no '.' or '?' inside a segment. QPP ignores min/max/allowed/unit; the SameStop converter enforces them.
+root: Robot
+description: SameStop pallet AMR (demo). Inputs replayed from a recording; outputs written by QNX services.
+signals:
+  Replay.SeqBegin:       {type: sensor, datatype: uint32, default: 0, owner: replay, description: Frame index announced first in every frame (equals Replay.Seq once the frame is complete)}
+  Replay.Seq:            {type: sensor, datatype: uint32, default: 0, owner: replay, description: Frame index of the replayed recording (t = Seq * FramePeriodMs). Written last in every frame.}
+  Replay.FramePeriodMs:  {type: sensor, datatype: uint16, default: 20, min: 1, max: 1000, unit: ms, owner: replay, description: Converter frame period}
+  Replay.FrameCount:     {type: sensor, datatype: uint32, default: 0, owner: replay, description: Number of frames after the prelude (last Replay.Seq of the session)}
+  Replay.RecordingId:    {type: sensor, datatype: string, default: "none", owner: replay, description: Recording file name + short sha256}
+  Replay.Synthetic:      {type: sensor, datatype: boolean, default: false, owner: replay, description: True when the recording is marked synthetic in MCAP metadata}
+  Pose.X:                {type: sensor, datatype: float, default: 0.0, min: -1000, max: 1000, unit: m, owner: replay, description: Recorded odometry x}
+  Pose.Y:                {type: sensor, datatype: float, default: 0.0, min: -1000, max: 1000, unit: m, owner: replay, description: Recorded odometry y}
+  Pose.Yaw:              {type: sensor, datatype: float, default: 0.0, min: -3.1416, max: 3.1416, unit: rad, owner: replay, description: Recorded odometry heading}
+  Drive.CmdSpeed:        {type: sensor, datatype: float, default: 0.0, min: -2.0, max: 2.0, unit: m/s, owner: replay, description: Navigation velocity command (forward +)}
+  Drive.CmdYawRate:      {type: sensor, datatype: float, default: 0.0, min: -2.0, max: 2.0, unit: rad/s, owner: replay, description: Navigation yaw-rate command}
+  Drive.Speed:           {type: sensor, datatype: float, default: 0.0, min: -2.0, max: 2.0, unit: m/s, owner: replay, description: Recorded measured forward speed}
+  Drive.YawRate:         {type: sensor, datatype: float, default: 0.0, min: -3.0, max: 3.0, unit: rad/s, owner: replay, description: Recorded measured yaw rate}
+  Drive.MotorCurrentLeft:  {type: sensor, datatype: float, default: 0.0, min: 0, max: 400, unit: A, owner: replay, description: Left traction motor current}
+  Drive.MotorCurrentRight: {type: sensor, datatype: float, default: 0.0, min: 0, max: 400, unit: A, owner: replay, description: Right traction motor current}
+  Battery.Voltage:       {type: sensor, datatype: float, default: 48.0, min: 30.0, max: 60.0, unit: V, owner: replay, description: Pack voltage}
+  Battery.Current:       {type: sensor, datatype: float, default: 0.0, min: -60.0, max: 400.0, unit: A, owner: replay, description: "Pack current; POSITIVE WHEN DISCHARGING (charger limit 60 A)"}
+  Battery.StateOfCharge: {type: sensor, datatype: float, default: 100.0, min: 0, max: 100, unit: percent, owner: replay, description: BMS state of charge 0-100}
+  Battery.Temperature:   {type: sensor, datatype: float, default: 25.0, min: -20, max: 80, unit: celsius, owner: replay, description: Pack temperature}
+  Payload.Mass:          {type: sensor, datatype: float, default: 0.0, min: 0, max: 1500, unit: kg, owner: replay, description: Load-cell payload estimate}
+  Fork.Height:           {type: sensor, datatype: float, default: 0.0, min: 0, max: 2.0, unit: m, owner: replay, description: Fork height}
+  Fork.PalletDetected:   {type: sensor, datatype: boolean, default: false, owner: replay, description: Pallet detected on forks}
+  Fork.LiftCurrent:      {type: sensor, datatype: float, default: 0.0, min: 0, max: 300, unit: A, owner: replay, description: Lift motor current}
+  Safety.FieldSet:       {type: sensor, datatype: uint8, default: 1, min: 1, max: 3, owner: replay, description: "Active safety-scanner field set: 1 travel empty; 2 travel loaded; 3 docking/ramp"}
+  Safety.ProtectiveFieldViolated: {type: sensor, datatype: boolean, default: false, owner: replay, description: Scanner protective field violated}
+  Safety.WarningFieldViolated:    {type: sensor, datatype: boolean, default: false, owner: replay, description: Scanner warning field violated}
+  Safety.EStopPressed:   {type: sensor, datatype: boolean, default: false, owner: replay, description: Emergency stop button}
+  Safety.ScannerState:   {type: sensor, datatype: string, default: "OK", allowed: [OK, CONTAMINATED, FAULT], owner: replay, description: Scanner health}
+  Mission.Phase:         {type: sensor, datatype: string, default: "IDLE", allowed: [IDLE, TRAVEL_EMPTY, PICK_APPROACH, PICK_LIFT, REVERSE_OUT, RAMP_CLIMB, TRAVEL_LOADED, DROP_APPROACH], owner: replay, description: Mission executive phase}
+  Field.DriveFaultCode:  {type: sensor, datatype: uint8, default: 0, owner: replay, description: Fault code the FIELD firmware reported in the recording (ground truth for 'reproduced')}
+  Field.BrakeEngaged:    {type: sensor, datatype: boolean, default: false, owner: replay, description: Brake state reported by the field firmware in the recording}
+  # ---- outputs written by QNX services (replay may never write these) ----
+  Safety.StopActive:     {type: sensor, datatype: boolean, default: false, owner: stop_logic, description: Protective stop latched by SameStop stop logic}
+  Safety.StopReason:     {type: sensor, datatype: string, default: "NONE", allowed: [NONE, BATTERY_CRITICAL, ESTOP, PROTECTIVE_FIELD], owner: stop_logic, description: Why the stop latched}
+  Safety.StopSeq:        {type: sensor, datatype: uint32, default: 0, owner: stop_logic, description: Replay.Seq of the input frame that caused the stop}
+  Safety.LowSinceSeq:    {type: sensor, datatype: uint32, default: 0, owner: stop_logic, description: Replay.Seq at which the current under-voltage window started (debounce state)}
+  Drive.SpeedLimit:      {type: sensor, datatype: float, default: 0.0, min: 0, max: 2.0, unit: m/s, owner: speed_limiter, description: Speed limit from speed limiter}
+  Drive.TargetSpeed:     {type: sensor, datatype: float, default: 0.0, min: -2.0, max: 2.0, unit: m/s, owner: speed_limiter, description: Limited speed command to the drive model}
+  Model.Distance:        {type: sensor, datatype: float, default: 0.0, unit: m, owner: drive_model, description: Distance travelled by the QNX robot model}
+  Model.Speed:           {type: sensor, datatype: float, default: 0.0, unit: m/s, owner: drive_model, description: Speed of the QNX robot model}
+  Model.State:           {type: sensor, datatype: string, default: "IDLE", allowed: [IDLE, DRIVE, STOPPED, HOLD], owner: drive_model, description: State of the QNX robot model}
+  Services.StopLogic.Pid:        {type: sensor, datatype: int32, default: 0, owner: stop_logic, description: pid of the running stop-logic process}
+  Services.StopLogic.Generation: {type: sensor, datatype: uint32, default: 0, owner: stop_logic, description: Increments on every (re)start}
+  Services.StopLogic.Variant:    {type: sensor, datatype: string, default: "unknown", allowed: [unknown, v1, v2], owner: stop_logic, description: Which stop rule is running}
+  Services.Drive.Pid:            {type: sensor, datatype: int32, default: 0, owner: drive_model, description: pid of the running drive-model process}

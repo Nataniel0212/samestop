@@ -1,0 +1,99 @@
+WHEN before
+NAME qpp
+     pid tid name               prio 
+56315927   1 qpp                 10r 
+	Runmask     : 0x00000001
+	Inherit Mask: 0x00000001
+56315927   2 qpp                 10r 
+	Runmask     : 0x00000001
+	Inherit Mask: 0x00000001
+56315927   3 qpp                 35r 
+	Runmask     : 0x00000001
+	Inherit Mask: 0x00000001
+56315927   4 qpp                 10r 
+	Runmask     : 0x00000001
+	Inherit Mask: 0x00000001
+
+NAME playback-connector
+     pid tid name               prio 
+56447001   1 playback-connector  10r 
+	Runmask     : 0x00000001
+	Inherit Mask: 0x00000001
+56447001   2 playback-connector  10r 
+	Runmask     : 0x00000001
+	Inherit Mask: 0x00000001
+
+NAME samestop-drive
+     pid tid name               prio 
+56479770   1 samestop-drive      30f 
+	Runmask     : 0x00000001
+	Inherit Mask: 0x00000001
+56479770   2 samestop-drive       9r 
+	Runmask     : 0x00000001
+	Inherit Mask: 0x00000001
+
+NAME samestop-limiter
+     pid tid name               prio 
+56573979   1 samestop-limiter    35f 
+	Runmask     : 0x00000001
+	Inherit Mask: 0x00000001
+
+NAME samestop-stoplogic
+     pid tid name               prio 
+56573980   1 samestop-stoplogic  40f 
+	Runmask     : 0x00000001
+	Inherit Mask: 0x00000001
+
+NAME samestop-sigtap
+     pid tid name               prio 
+WHEN after
+NAME qpp
+     pid tid name               prio 
+56315927   1 qpp                 10r 
+	Runmask     : 0x00000001
+	Inherit Mask: 0x00000001
+56315927   2 qpp                 10r 
+	Runmask     : 0x00000001
+	Inherit Mask: 0x00000001
+56315927   4 qpp                 35r 
+	Runmask     : 0x00000001
+	Inherit Mask: 0x00000001
+56315927   5 qpp                 35r 
+	Runmask     : 0x00000001
+	Inherit Mask: 0x00000001
+56315927   6 qpp                 40r 
+	Runmask     : 0x00000001
+	Inherit Mask: 0x00000001
+
+NAME playback-connector
+     pid tid name               prio 
+56447001   1 playback-connector  10r 
+	Runmask     : 0x00000001
+	Inherit Mask: 0x00000001
+56447001   2 playback-connector  10r 
+	Runmask     : 0x00000001
+	Inherit Mask: 0x00000001
+
+NAME samestop-drive
+     pid tid name               prio 
+56479770   1 samestop-drive      30f 
+	Runmask     : 0x00000001
+	Inherit Mask: 0x00000001
+56479770   2 samestop-drive       9r 
+	Runmask     : 0x00000001
+	Inherit Mask: 0x00000001
+
+NAME samestop-limiter
+     pid tid name               prio 
+56573979   1 samestop-limiter    35f 
+	Runmask     : 0x00000001
+	Inherit Mask: 0x00000001
+
+NAME samestop-stoplogic
+     pid tid name               prio 
+56881173   1 samestop-stoplogic  40f 
+	Runmask     : 0x00000001
+	Inherit Mask: 0x00000001
+
+NAME samestop-sigtap
+     pid tid name               prio 

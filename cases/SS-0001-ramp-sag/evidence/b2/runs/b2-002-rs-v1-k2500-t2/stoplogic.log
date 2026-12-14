@@ -1,0 +1,3 @@
+START run=b2-002-rs-v1-k2500-t2 gen=1 pid=1261596 rule=v1 policy=FIFO prio=40 runmask=0x1 restored_latched=0 stop_seq=0 low_since=0
+STOP run=b2-002-rs-v1-k2500-t2 gen=1 seq=2010 t_rec_ms=40200 reason=BATTERY_CRITICAL v=41.667
+START run=b2-002-rs-v1-k2500-t2 gen=2 pid=1576981 rule=v1 policy=FIFO prio=40 runmask=0x1 restored_latched=1 stop_seq=2010 low_since=2010

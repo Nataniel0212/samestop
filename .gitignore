@@ -1,0 +1,12 @@
+third_party/qpp/
+build/
+.venv/
+**/nto/**/o/
+*.o
+__pycache__/
+cases/*/evidence/*/runs/*/stoplogic.diag
+cases/*/evidence/det-*/
+.pytest_cache/
+*.egg-info/
+cases/*/evidence/rt*/
+*.cli/

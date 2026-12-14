@@ -1,0 +1,65 @@
+<?xml version="1.0"?>
+<!-- SameStop target stack, supervised by its own SLM instance (started by samestop.ksh):
+       slm -n /dev/slm-samestop -R 20/min /tmp/samestop/conf/samestop.xml
+     Every component runs on CPU0 (runmask 0x1).
+     Priorities: stoplogic 40f > limiter 35f > drive 30f > qpp and connector 10r.
+     qpp is the Signal Service; everything else depends on it with state="session"
+     (samestop.ksh reset restarts qpp for a fresh run). stoplogic and limiter depend on drive
+     with state="stateless", for the start order. -->
+<SLM:system>
+    <SLM:component name="qpp">
+        <SLM:command>/tmp/samestop/bin/qpp</SLM:command>
+        <SLM:args>-s -c /tmp/samestop/conf/samestop-amr_v1.json -m /dev/signal</SLM:args>
+        <SLM:priority>10r</SLM:priority>
+        <SLM:runmask>0x1</SLM:runmask>
+        <SLM:waitfor wait="pathname" polltime="20:10000">/dev/signal/Robot/Replay/Seq</SLM:waitfor>
+        <SLM:repair>restart</SLM:repair>
+        <SLM:stdout iomode="a">/tmp/samestop/logs/qpp.out</SLM:stdout>
+        <SLM:stderr iomode="a">/tmp/samestop/logs/qpp.err</SLM:stderr>
+        <SLM:stop timeout="2000">SIGTERM</SLM:stop>
+    </SLM:component>
+    <SLM:component name="connector">
+        <SLM:command>/tmp/samestop/bin/playback-connector</SLM:command>
+        <SLM:args>-s /dev/signal</SLM:args>
+        <SLM:priority>10r</SLM:priority>
+        <SLM:runmask>0x1</SLM:runmask>
+        <SLM:depend state="session">qpp</SLM:depend>
+        <SLM:repair>restart</SLM:repair>
+        <SLM:stdout iomode="a">/tmp/samestop/logs/connector.out</SLM:stdout>
+        <SLM:stderr iomode="a">/tmp/samestop/logs/connector.err</SLM:stderr>
+        <SLM:stop timeout="2000">SIGTERM</SLM:stop>
+    </SLM:component>
+    <SLM:component name="drive">
+        <SLM:command>/tmp/samestop/bin/samestop-drive</SLM:command>
+        <SLM:priority>30f</SLM:priority>
+        <SLM:runmask>0x1</SLM:runmask>
+        <SLM:depend state="session">qpp</SLM:depend>
+        <SLM:waitfor wait="pathname">/dev/name/local/samestop-drive</SLM:waitfor>
+        <SLM:repair>restart</SLM:repair>
+        <SLM:stdout iomode="a">/tmp/samestop/logs/drive.log</SLM:stdout>
+        <SLM:stderr iomode="a">/tmp/samestop/logs/drive.err</SLM:stderr>
+        <SLM:stop timeout="2000">SIGTERM</SLM:stop>
+    </SLM:component>
+    <SLM:component name="limiter">
+        <SLM:command>/tmp/samestop/bin/samestop-limiter</SLM:command>
+        <SLM:priority>35f</SLM:priority>
+        <SLM:runmask>0x1</SLM:runmask>
+        <SLM:depend state="session">qpp</SLM:depend>
+        <SLM:depend state="stateless">drive</SLM:depend>
+        <SLM:repair>restart</SLM:repair>
+        <SLM:stdout iomode="a">/tmp/samestop/logs/limiter.log</SLM:stdout>
+        <SLM:stderr iomode="a">/tmp/samestop/logs/limiter.err</SLM:stderr>
+        <SLM:stop timeout="2000">SIGTERM</SLM:stop>
+    </SLM:component>
+    <SLM:component name="stoplogic">
+        <SLM:command>/tmp/samestop/bin/samestop-stoplogic</SLM:command>
+        <SLM:priority>40f</SLM:priority>
+        <SLM:runmask>0x1</SLM:runmask>
+        <SLM:depend state="session">qpp</SLM:depend>
+        <SLM:depend state="stateless">drive</SLM:depend>
+        <SLM:repair>restart</SLM:repair>
+        <SLM:stdout iomode="a">/tmp/samestop/logs/stoplogic.log</SLM:stdout>
+        <SLM:stderr iomode="a">/tmp/samestop/logs/stoplogic.err</SLM:stderr>
+        <SLM:stop timeout="2000">SIGTERM</SLM:stop>
+    </SLM:component>
+</SLM:system>

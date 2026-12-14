@@ -1,0 +1,49 @@
+id: SS-0001
+title: Pallet robot stopped mid-aisle at 19% battery
+fault: Battery ramp sag stops the robot on a single low reading
+synthetic: true
+recording: recordings/ramp_sag.mcap
+control_recording: recordings/sustained_low.mcap
+catalog: catalog/samestop-amr_v1.json
+mapping: cases/SS-0001-ramp-sag/mapping.approved.yaml
+frame_period_ms: 20
+battery_threshold_v: 42.0
+v2_hold_ms: 2000
+sessions:
+  ramp_sag: sessions/ramp_sag.jsonl
+  sustained_low: sessions/sustained_low.jsonl
+expected: sessions/expected.json
+# Replay.Seq values; no kill point may lie in a sensitive range or on a decision frame (see expected.json)
+kill_points:
+  all_classes: 1500
+  ramp_sag_v1_after_latch: 2500
+# The evidence matrix: samestop batch runs each class count times, samestop test once. expect_stop is checked against the oracle.
+classes:
+  - id: rs-v1-k1500
+    rec: ramp_sag
+    rule: v1
+    kill_at: 1500
+    expect_stop: 2010
+    short: ramp_sag v1 (as shipped)
+    label: v1 as shipped – ramp_sag – stop logic killed at input sample 1500
+  - id: rs-v1-k2500
+    rec: ramp_sag
+    rule: v1
+    kill_at: 2500
+    expect_stop: 2010
+    short: ramp_sag v1, killed after the stop
+    label: v1 as shipped – ramp_sag – stop logic killed at input sample 2500, after the stop
+  - id: rs-v2-k1500
+    rec: ramp_sag
+    rule: v2
+    kill_at: 1500
+    expect_stop: null
+    short: ramp_sag v2 (fix)
+    label: v2 fix – ramp_sag – stop logic killed at input sample 1500
+  - id: sl-v2-k1500
+    rec: sustained_low
+    rule: v2
+    kill_at: 1500
+    expect_stop: 2103
+    short: sustained_low v2 (truly low battery)
+    label: v2 fix – sustained_low, a truly low battery – stop logic killed at input sample 1500

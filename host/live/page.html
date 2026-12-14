@@ -1,0 +1,934 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>SameStop – live view</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!--
+  SameStop live view. Served by host/live/bridge.py, which streams the target's signals
+  (samestop-sigtap) as Server-Sent Events on /events, and serves the case (/case), one
+  timeline per recorded session (/timeline?rec=) and, if given, a batch summary (/summary).
+  Every signal value is shown as sigtap reported it; the page decides nothing about the stop.
+  The debounce bar shows the v2 rule's own quantity in recorded time (input samples times the
+  case's frame period), never wall-clock time; the bar and its peak are bounded by the end of the
+  low window in the recording, so they never show more than the rule reaches in that window.
+  A stop logic restart is shown from its kill point: the drive's HOLD start if the page saw it first,
+  otherwise kill-at's own KILL line, which the bridge passes on. The restart toast, the timeline mark at the kill
+  point's input sample and the On QNX tile's new stoplogic pid and start # appear together, a fixed
+  display delay (the HOLD lamp's minimum display time) after the kill point, and only once the new
+  generation has been seen; until then the tile keeps the values it showed before. A restart with no
+  kill point is shown at the replay's last input sample, without a mark. A kill while the drive is
+  STOPPED is no kill point: that restart is shown at the end of the replay, with a "still stopped"
+  toast and no mark, and the tile keeps its values until then. The tile keeps values only of a stop
+  logic that has published its pid and start #; QPP's defaults read after a reset are not kept.
+-->
+<style>
+  :root {
+    --bg: #121212; --surface: #191919; --panel: #1f1f1f; --line: #2c2c2c;
+    --text: #efefef; --text2: #9c9c9c; --series: #338ced;
+    --good: #0aac23; --warn: #fbb315; --crit: #dc3c3d; --idle: #777;
+    --mono: ui-monospace, "Cascadia Mono", Consolas, monospace;
+    --sans: "Segoe UI", system-ui, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  html, body { margin: 0; height: 100%; background: var(--bg); color: var(--text); font-family: var(--sans); overflow: hidden; }
+  #app { display: grid; grid-template-rows: 64px 40px minmax(260px, 1fr) 230px 112px auto; height: 100vh; }
+  #app.down #stage, #app.down #tlbox, #app.down footer { opacity: .35; }
+  .spacer { flex: 1; }
+  .badge { font: 600 12px var(--mono); letter-spacing: 1px; padding: 5px 10px; border-radius: 4px; border: 1px solid #555;
+           color: var(--text); white-space: nowrap; flex: none; }
+  .cap { font: 600 12px var(--mono); letter-spacing: 1px; color: var(--text2); text-transform: uppercase; white-space: nowrap; }
+
+  /* header: brand, the synthetic-data badge, the link to the target */
+  header { display: flex; align-items: center; gap: 16px; padding: 0 28px; border-bottom: 1px solid var(--line); min-width: 0; }
+  header .brand { font-weight: 700; font-size: 22px; letter-spacing: .5px; flex: none; }
+  header .sub { color: var(--text2); font-size: 15px; white-space: nowrap; }
+  .synbox { display: flex; flex-direction: column; align-items: flex-end; gap: 3px; flex: none; }
+  .badge.syn { font: 700 13px var(--mono); border-color: var(--warn); color: var(--warn); padding: 3px 10px; }
+  #synsub { font: 12px var(--sans); color: var(--text2); white-space: nowrap; }
+  #link { font: 13px var(--mono); color: var(--text2); display: flex; align-items: center; gap: 8px; white-space: nowrap; flex: none; }
+  #link i { width: 9px; height: 9px; border-radius: 50%; background: #555; display: inline-block; }
+  #link.up i { background: var(--good); }
+
+  /* case bar */
+  #casebar { display: flex; align-items: center; gap: 12px; padding: 0 28px; border-bottom: 1px solid var(--line);
+             background: var(--surface); min-width: 0; }
+  #casetitle { font: 600 17px var(--sans); white-space: nowrap; flex: none; }
+
+  /* the aisle */
+  #stage { position: relative; min-height: 0; overflow: hidden; }
+  #scene { position: absolute; inset: 0; width: 100%; height: 100%; }
+  #lampbox { position: absolute; left: 28px; top: 18px; }
+  #lampbox .cap { letter-spacing: 1.5px; margin-bottom: 6px; }
+  #lamp { display: inline-block; min-width: 168px; text-align: center; font: 700 26px var(--mono); letter-spacing: 2px;
+          padding: 9px 20px; border-radius: 6px; color: #fff; background: var(--idle); }
+  #stop { position: absolute; top: 18px; left: 270px; right: 28px; margin: 0 auto; width: fit-content; display: none;
+          background: rgba(220,60,61,.94); color: #fff; padding: 14px 28px 14px 24px; border-radius: 8px;
+          font: 700 22px var(--sans); letter-spacing: .5px; line-height: 1.35;
+          box-shadow: 0 0 0 4px rgba(220,60,61,.25), 0 12px 40px rgba(0,0,0,.5); }
+  #stop::before { content: ""; display: inline-block; width: 30px; height: 30px; margin-right: 14px; vertical-align: -6px; background: #fff;
+                  clip-path: polygon(30% 0,70% 0,100% 30%,100% 70%,70% 100%,30% 100%,0 70%,0 30%); }
+  #toast { position: absolute; left: 120px; bottom: 14px; display: none; max-width: calc(100% - 150px); font: 600 16px var(--mono);
+           color: var(--text); background: rgba(51,140,237,.16); border: 1px solid var(--series); border-radius: 6px; padding: 10px 16px; }
+  #dbg { position: absolute; right: 12px; top: 10px; font: 12px var(--mono); color: var(--text2); background: rgba(0,0,0,.55);
+         padding: 8px 10px; border-radius: 4px; display: none; white-space: pre; }
+
+  /* the whole recording: voltage, phases, markers; the v2 debounce bar */
+  #tlbox { display: flex; flex-direction: column; padding: 6px 28px 8px; border-top: 1px solid var(--line); min-height: 0; }
+  .tlhead { display: flex; align-items: center; gap: 16px; height: 30px; flex: none; }
+  #timeline { flex: 1 1 0; min-height: 0; width: 100%; display: block; }
+  #debounce { display: flex; align-items: center; gap: 12px; flex: none; }
+  #debounce-txt { font: 600 15px var(--mono); white-space: nowrap; }
+  .dbtrack { position: relative; width: 220px; height: 12px; background: #262626; border: 1px solid var(--line); border-radius: 3px; flex: none; }
+  #debounce-bar { position: absolute; left: 0; top: 0; bottom: 0; width: 0; background: var(--warn); border-radius: 2px; }
+  #debounce-bar.full { background: var(--crit); }
+  #debounce-peak { position: absolute; top: -4px; bottom: -4px; left: 0; width: 2px; margin-left: -1px; background: #fff; }
+
+  /* tiles */
+  footer { display: grid; grid-template-columns: 1.3fr 1.55fr 1.2fr 0.85fr 1.3fr; gap: 1px; background: var(--line);
+           border-top: 1px solid var(--line); min-height: 0; }
+  .tile { background: var(--surface); padding: 12px 20px 10px; position: relative; min-width: 0; overflow: hidden; }
+  .tile .k { font: 600 12px var(--mono); letter-spacing: 1.5px; color: var(--text2); text-transform: uppercase; white-space: nowrap; }
+  .tile .v { font: 600 34px var(--mono); margin-top: 6px; line-height: 1; white-space: nowrap; }
+  .tile .v small { font-size: 16px; color: var(--text2); font-weight: 400; }
+  .tile .s { font: 13px var(--mono); color: var(--text2); margin-top: 8px; }
+  #qnx { color: var(--text); line-height: 1.5; margin-top: 8px; }
+  #spark { position: absolute; right: 14px; top: 30px; width: calc(100% - 190px); height: 72px; }
+
+  /* batch scoreboard */
+  #scoreboard { padding: 8px 28px 10px; border-top: 1px solid var(--line); background: var(--surface); }
+  .sbhead { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; margin-bottom: 6px; }
+  #sb-batch { font: 600 13px var(--mono); white-space: nowrap; }
+  #sb-note { font: 600 13px var(--mono); color: var(--warn); white-space: nowrap; }
+  #sb-note:empty { display: none; }
+  #sb-kill { font: 13px var(--mono); color: var(--text2); white-space: nowrap; }
+  /* every row: label above claim in one column as wide as the longest of them in any row, the cells beside it */
+  #sb-rows { display: grid; grid-template-columns: max-content minmax(0, 1fr); column-gap: 18px; row-gap: 5px; }
+  .sb-row { display: grid; grid-column: 1 / -1; grid-template-columns: subgrid; row-gap: 1px; align-items: center; }
+  .sb-label { grid-column: 1; grid-row: 1; font: 600 14px var(--sans); white-space: nowrap; }
+  .sb-claim { grid-column: 1; grid-row: 2; font: 13px var(--mono); white-space: nowrap; }
+  .sb-cells { grid-column: 2; grid-row: 1 / 3; display: grid; grid-template-columns: repeat(var(--n, 20), minmax(0, 1fr)); gap: 3px; }
+  .sb-cell { height: 22px; font: 600 12px/20px var(--mono); text-align: center; white-space: nowrap; overflow: hidden;
+             border-radius: 3px; border: 1px solid transparent; padding: 0 2px;
+             animation: sb-in .35s ease-out both; animation-delay: calc(var(--i) * 0.02s); }
+  .sb-cell[data-result="PASS"] { background: rgba(10,172,35,.16); border-color: rgba(10,172,35,.55); color: #cfeed4; }
+  .sb-cell[data-result="FAIL"] { background: var(--crit); border-color: var(--crit); color: #fff; }
+  .sb-cell[data-result="INVALID"] { border: 1px dashed #8a8a8a; color: #b5b5b5; }
+  .sb-cell[data-result="pending"] { border: 1px dotted #666; }
+  @keyframes sb-in { from { opacity: 0; transform: translateY(3px); } to { opacity: 1; transform: none; } }
+
+  @media (max-width: 1759px) {
+    #sb-rows { grid-template-columns: minmax(0, 1fr); row-gap: 4px; }
+    .sb-row { grid-template-columns: minmax(0, 1fr) auto; column-gap: 14px; row-gap: 3px; }
+    .sb-claim { grid-column: 2; grid-row: 1; text-align: right; }
+    .sb-cells { grid-column: 1 / -1; grid-row: 2; }
+    .sb-cell { font-size: 11px; }
+  }
+  @media (max-width: 1399px) {
+    header .sub { display: none; }
+    footer { grid-template-columns: 1.15fr 1.75fr 1.15fr 0.8fr 1.15fr; }
+    .tile { padding: 10px 14px 8px; }
+    .tile .s { font-size: 12px; }
+    #spark { width: calc(100% - 150px); }
+    .dbtrack { width: 160px; }
+  }
+</style>
+</head>
+<body>
+<div id="app" class="down">
+  <header>
+    <div class="brand">SameStop</div>
+    <div class="sub">robot stop logic on QNX 8.0</div>
+    <div class="spacer"></div>
+    <div class="synbox">
+      <span class="badge syn"><span id="syn">SYNTHETIC RECORDING</span> – not customer data</span>
+      <div id="synsub">Modelled on publicly reported failure mechanisms. Electrical figures are an illustrative model.</div>
+    </div>
+    <div id="link"><i></i><span>QNX target</span></div>
+  </header>
+  <div id="casebar">
+    <span class="badge" id="case">Case -</span>
+    <span id="casetitle"></span>
+    <div class="spacer"></div>
+    <span class="badge" id="rid">-</span>
+    <span class="badge" id="rule">rule -</span>
+  </div>
+  <div id="stage">
+    <canvas id="scene"></canvas>
+    <div id="lampbox"><div class="cap">Drive state</div><div id="lamp">-</div></div>
+    <div id="stop"></div>
+    <div id="toast"></div>
+    <div id="dbg"></div>
+  </div>
+  <section id="tlbox">
+    <div class="tlhead">
+      <div class="cap">Battery voltage over the whole recording</div>
+      <div class="spacer"></div>
+      <div id="debounce" hidden data-a="" data-peak="">
+        <span class="cap">v2 debounce · recorded time</span>
+        <span id="debounce-txt"></span>
+        <span class="dbtrack"><span id="debounce-bar"></span><span id="debounce-peak"></span></span>
+      </div>
+    </div>
+    <canvas id="timeline" data-rec="" data-playhead="" data-needle="" data-genmark="" data-expected="" data-field=""
+            data-phases="" data-lowcols="" data-dip=""></canvas>
+  </section>
+  <footer>
+    <div class="tile"><div class="k">Speed (drive model)</div>
+      <div class="v" id="spd"><span>-</span><small> m/s</small></div>
+      <div class="s" id="spds">cmd - · limit - · target -</div></div>
+    <div class="tile"><div class="k">Battery (replayed)</div>
+      <div class="v" id="bat"><span>-</span><small> V</small></div>
+      <div class="s">cutoff 42.0 V</div><canvas id="spark"></canvas></div>
+    <div class="tile"><div class="k">Input sample</div>
+      <div class="v" id="seq"><span>-</span><small></small></div>
+      <div class="s">Robot.Replay.Seq</div></div>
+    <div class="tile"><div class="k">Distance</div>
+      <div class="v" id="dist"><span>-</span><small> m</small></div>
+      <div class="s">of 60 m aisle</div></div>
+    <div class="tile"><div class="k">On QNX</div><div class="s" id="qnx">stoplogic pid - · start #- · drive pid -</div></div>
+  </footer>
+  <div id="scoreboard" hidden>
+    <div class="sbhead">
+      <span id="sb-batch"></span>
+      <span id="sb-note"></span>
+      <div class="spacer"></div>
+      <span id="sb-kill"></span>
+    </div>
+    <div id="sb-rows"></div>
+  </div>
+</div>
+<script>
+'use strict';
+const AISLE = 60.0;                        // m shown; the robot is drawn at clamp(Model.Distance, 0, AISLE)
+const WINDOW = 600;                        // input samples on the battery plot
+const TOAST_SECONDS = 6;
+const HOLD_SHOW_SECONDS = 3;               // once HOLD is reported, the lamp shows HOLD at least this long (display only)
+const LAMP = { STOPPED: '#dc3c3d', HOLD: '#fbb315', DRIVE: '#0aac23' };   // anything else: '#777'
+const GREY = '#777';
+const TOAST_TEXT = (g, p) => 'samestop-stoplogic restarted by SLM – start #' + g + ' – state restored – pid ' + p;
+const GEN_MARK_TEXT = g => 'killed · restarted by SLM (gen ' + g + ')';
+const TOAST_STOPPED_TEXT = (g, p) => 'samestop-stoplogic restarted by SLM while stopped – still stopped (gen ' + g + ') – pid ' + p;
+const TOAST_DURING_TEXT = (g, p) => 'samestop-stoplogic restarted by SLM during the run (gen ' + g + ') – pid ' + p;
+const S = {};                              // latest value of every signal
+const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const C = { bg: css('--bg'), surface: css('--surface'), line: css('--line'), text: css('--text'), text2: css('--text2'),
+            series: css('--series'), crit: css('--crit'), warn: css('--warn') };
+const MONO = css('--mono');
+const $ = id => document.getElementById(id);
+const DEBUG = new URLSearchParams(location.search).get('debug') === '1';
+let CASE = null;                           // /case, read once at load
+const TIMELINES = {};                      // rec -> /timeline object, or 'loading'
+let EXP = { rec: null, rule: null, stop: null };
+let linkUp = false, connects = 0;
+let volts = [], trail = [], xDraw = 0, stopX = null;
+// session state, cleared by clearSession()
+let seenGen = null, toastAt = -1e9, toastKind = 'restored', holdUntil = -1e9, genMarks = [], lowRuns = [];
+// A restart (R53) is shown from its anchor, the kill point: the HOLD start if the page saw HOLD first, otherwise
+// kill-at's own log line (the bridge's kill event). Toast, timeline mark and the On QNX tile's new stoplogic pid and
+// start # come together, HOLD_SHOW_SECONDS after the anchor and once the new generation is seen; a restart without an
+// anchor, or one while the drive is STOPPED (R46), is shown at the replay's last sample, without a mark. Until then the
+// tile keeps the values it had before the change.
+let anchor = null;    // { at (page clock), seq (the kill point's input sample; null from a snapshot) }, not yet used
+let rise = null;      // { gen, at, stopped }: a new generation seen and not shown yet
+let claimed = false;  // this run's restart was shown (one kill per run): later anchors are not used
+let tile = null;      // { pid, gen } the On QNX tile keeps; null: it shows the latest values
+let tileUntil = Infinity;   // page clock from which the kept tile goes (Infinity: the replay's last sample)
+let carrySeq = null;  // after a link-up that kept a pending restart: the Replay.Seq before it (a lower one: a new run)
+
+const num = x => (typeof x === 'number' && isFinite(x) ? x : null);
+const shown = x => (x === undefined || x === null || x === '' ? '-' : String(x));
+const fix = (x, d) => (num(x) === null ? '-' : x.toFixed(d));
+const clampX = x => Math.min(AISLE, Math.max(0, num(x) ?? 0));
+const lampColor = state => LAMP[state] ?? GREY;
+
+// [min, max] of the numbers in each of `width` columns over `values` (null where a column has none).
+// Column c covers the samples [floor(c*N/width), max(floor(c*N/width) + 1, floor((c+1)*N/width))).
+function minmaxColumns(values, width) {
+  const n = values.length, out = [];
+  for (let c = 0; c < width; c++) {
+    const a = Math.floor(c * n / width), b = Math.max(a + 1, Math.floor((c + 1) * n / width));
+    let lo = null, hi = null;
+    for (let i = a; i < b && i < n; i++) {
+      const v = num(values[i]);
+      if (v === null) continue;
+      if (lo === null || v < lo) lo = v;
+      if (hi === null || v > hi) hi = v;
+    }
+    out.push(lo === null ? null : [lo, hi]);
+  }
+  return out;
+}
+
+// The column (as in minmaxColumns) that holds sample s.
+function seqColumn(s, n, width) {
+  let c = Math.min(width - 1, Math.max(0, Math.floor(s * width / n)));
+  while (c + 1 < width && Math.floor((c + 1) * n / width) <= s) c++;
+  while (c > 0 && Math.floor(c * n / width) > s) c--;
+  return c;
+}
+
+// The v2 rule's debounce in recorded time: input samples since the voltage went low, times the frame period.
+function debounceSeconds(seq, low, periodMs, holdS) {
+  if (num(low) === null || low < 1 || num(seq) === null) return 0;
+  return Math.min(holdS, Math.max(0, seq - low) * periodMs / 1000);
+}
+
+// The last sample of the low run that starts at sample `low` of a recording's voltage. The v2 rule's window ends at the
+// first later sample at or above the threshold (a sample without a voltage does not end it), so the rule's own quantity
+// for that window never exceeds (end - low) samples.
+function lowRunEnd(voltage, low, thr) {
+  let s = low;
+  while (s + 1 < voltage.length && !(num(voltage[s + 1]) !== null && voltage[s + 1] >= thr)) s++;
+  return s;
+}
+
+// lowRunEnd on the current recording's /timeline, or null while it is not known.
+function runEnd(low) {
+  const tl = typeof EXP.rec === 'string' ? TIMELINES[EXP.rec] : undefined;
+  if (CASE === null || !tl || tl === 'loading') return null;
+  if (!tl.ends) tl.ends = new Map();
+  if (!tl.ends.has(low)) tl.ends.set(low, lowRunEnd(tl.voltage, low, CASE.battery_threshold_v));
+  return tl.ends.get(low);
+}
+
+// On every Replay.Seq and Safety.LowSinceSeq event: the rule's low windows of this session, each with the largest
+// Replay.Seq seen while it was open, and whether the rule has left it.
+function noteLowRun() {
+  const low = num(S['Safety.LowSinceSeq']), seq = num(S['Replay.Seq']);
+  const last = lowRuns.length ? lowRuns[lowRuns.length - 1] : null;
+  if (last !== null && !last.closed && last.low !== low) last.closed = true;
+  if (low === null || low < 1 || seq === null || low > seq) return;   // a window after this sample is another run's
+  if (last === null || last.low !== low) lowRuns.push({ low, hi: seq, closed: false });
+  else if (seq > last.hi) last.hi = seq;
+}
+
+// The debounce peak: the largest value the rule's own quantity reached in a window of this session. A Replay.Seq can
+// arrive before the LowSinceSeq of the same sample, so the seen Seq is bounded by the end of the window in the recording;
+// a window the rule has left counts up to that end. The result depends only on the windows, not on when values arrived.
+function peakSeconds() {
+  if (CASE === null) return 0;
+  let p = 0;
+  for (const r of lowRuns) {
+    const end = runEnd(r.low);
+    const s = end === null ? r.hi : r.closed ? end : Math.min(r.hi, end);
+    p = Math.max(p, debounceSeconds(s, r.low, CASE.frame_period_ms, CASE.v2_hold_ms / 1000));
+  }
+  return p;
+}
+
+// The debounce value now: the rule's own quantity for the current window. A Replay.Seq can arrive before the
+// LowSinceSeq of the same sample, so, as for the peak, the Seq is bounded by the end of the window in the recording; a
+// window that starts after the current sample counts as none. Never more than the rule itself reaches in that window.
+function liveSeconds() {
+  const low = num(S['Safety.LowSinceSeq']), seq = num(S['Replay.Seq']);
+  if (CASE === null || low === null || low < 1 || seq === null || low > seq) return 0;
+  const end = runEnd(low);
+  return debounceSeconds(end === null ? seq : Math.min(seq, end), low, CASE.frame_period_ms, CASE.v2_hold_ms / 1000);
+}
+
+// Forget this run's restart.
+function forgetRestart() {
+  anchor = null; rise = null; claimed = false; tile = null; tileUntil = Infinity; carrySeq = null;
+}
+
+// Forget what belongs to the session shown so far; with values, also every signal value.
+function clearSession(values) {
+  seenGen = null; toastAt = -1e9; toastKind = 'restored'; holdUntil = -1e9; genMarks = []; lowRuns = [];
+  forgetRestart();
+  volts = []; trail = [];
+  if (values) {
+    for (const k of Object.keys(S)) delete S[k];
+    stopX = null;
+  }
+}
+
+// Show the restart when both its anchor and its new generation are known: no earlier than HOLD_SHOW_SECONDS after
+// the anchor (the HOLD lamp's minimum), with the mark at the anchor's input sample. A restart while STOPPED waits for
+// the replay's last sample (R46).
+function claim() {
+  if (anchor === null || rise === null || rise.stopped) return;
+  toastAt = Math.max(performance.now(), anchor.at + HOLD_SHOW_SECONDS * 1000);
+  toastKind = 'restored';
+  if (anchor.seq !== null) genMarks.push([anchor.seq, rise.gen, toastAt]);   // drawn from the toast on
+  if (tile !== null) tileUntil = toastAt;
+  anchor = null; rise = null; claimed = true;
+}
+
+// A kill point: the first one of the run anchors its restart (a snapshot's HOLD gets its input sample from a later one).
+function setAnchor(at, seq) {
+  if (claimed) return;
+  if (anchor === null) anchor = { at, seq };
+  else if (anchor.seq === null) anchor.seq = seq;
+  claim();
+}
+
+// Kill-at's KILL line, from the bridge: the anchor when the page has none. Not while the drive is STOPPED (R46).
+function onKill(o) {
+  const actual = num(o.actual);
+  if (actual === null || S['Model.State'] === 'STOPPED') return;
+  setAnchor(performance.now(), actual);
+}
+
+// The tile keeps the stoplogic pid and start # it shows now, until the restart is shown.
+function keepTile(pid, gen) {
+  if (tile === null && !atReplayEnd()) { tile = { pid, gen }; tileUntil = Infinity; }
+}
+
+// At the replay's last sample: a restart no anchor claimed is shown now (R46 while STOPPED), and the tile lets go.
+function settle(now) {
+  if (atReplayEnd()) {
+    if (rise !== null) {
+      toastAt = now; toastKind = rise.stopped && S['Model.State'] === 'STOPPED' ? 'stopped' : 'during';
+      rise = null; anchor = null; claimed = true; tileUntil = now;
+    } else if (tileUntil === Infinity) tileUntil = now;
+  }
+  if (tile !== null && now >= tileUntil) tile = null;
+}
+
+function apply(n, v, fromSnap) {
+  const prev = S[n];
+  S[n] = v;
+  if (n === 'Replay.Seq') {
+    const back = num(v) !== null && (carrySeq !== null ? v < carrySeq : num(prev) !== null && v < prev);
+    if (num(v) !== null) carrySeq = null;
+    if (back) {   // a new run
+      volts = []; trail = []; genMarks = []; lowRuns = []; forgetRestart();
+    }
+    noteLowRun();
+  } else if (n === 'Safety.LowSinceSeq') {
+    noteLowRun();
+  } else if (n === 'Battery.Voltage') {
+    if (!fromSnap && num(v) !== null) volts.push([num(S['Replay.Seq']) ?? 0, v]);
+  } else if (n === 'Model.Distance') {
+    // the first distance of a session, or a jump back: the robot is placed there, without a slide or a trail
+    if (num(v) !== null && (num(prev) === null || v < prev - 1)) { trail = []; xDraw = clampX(v); }
+  } else if (n === 'Model.State') {
+    if (v === 'HOLD' && prev !== 'HOLD') {
+      const now = performance.now();
+      holdUntil = now + HOLD_SHOW_SECONDS * 1000;
+      setAnchor(now, fromSnap ? null : num(S['Replay.Seq']));
+    }
+    if (v === 'STOPPED' && prev !== 'STOPPED' && prev !== 'HOLD') anchor = null;   // a kill point before the stop
+  } else if (n === 'Safety.StopActive') {
+    if (v === true && prev !== true) stopX = clampX(S['Model.Distance']);
+    else if (v !== true) stopX = null;
+  } else if (n === 'Services.StopLogic.Pid') {
+    // the tile is kept only for a stop logic that ran (pid above zero, start # at least 1): QPP's catalog defaults,
+    // read after a reset before the stop logic publishes, give way to the new values (R64)
+    const gen = S['Services.StopLogic.Generation'];
+    if (tile !== null && tile.pid === undefined) tile.pid = v;   // kept before the value was known
+    else if (!fromSnap && prev !== undefined && v !== prev && (num(prev) ?? 0) > 0 && (num(gen) ?? 0) >= 1)
+      keepTile(prev, gen);
+  } else if (n === 'Services.StopLogic.Generation' && num(v) !== null) {
+    if (tile !== null && tile.gen === undefined) tile.gen = v;
+    if (!fromSnap && seenGen !== null && seenGen >= 1 && v > seenGen) {
+      keepTile(S['Services.StopLogic.Pid'], seenGen);
+      if (rise === null || v > rise.gen) rise = { gen: v, at: performance.now(), stopped: S['Model.State'] === 'STOPPED' };
+      claim();
+    }
+    seenGen = v;
+  }
+}
+
+// Whether the replay has reached the last input sample of its recording (from /timeline).
+function atReplayEnd() {
+  const tl = typeof EXP.rec === 'string' ? TIMELINES[EXP.rec] : undefined, seq = num(S['Replay.Seq']);
+  return !!tl && tl !== 'loading' && seq !== null && seq >= tl.voltage.length - 1;
+}
+
+function setLink(up) {
+  linkUp = up;
+  $('link').classList.toggle('up', up);
+  $('app').classList.toggle('down', !up);
+}
+
+function loadTimeline(rec) {
+  TIMELINES[rec] = 'loading';
+  fetch('/timeline?rec=' + encodeURIComponent(rec))
+    .then(r => (r.ok ? r.json() : null))
+    .then(t => { if (t && t.k === 'timeline' && Array.isArray(t.voltage)) TIMELINES[rec] = t; else delete TIMELINES[rec]; })
+    .catch(() => { delete TIMELINES[rec]; });
+}
+
+function setExpected(e) {
+  EXP = { rec: e.rec ?? null, rule: e.rule ?? null, stop: e.stop ?? null };
+  if (typeof EXP.rec === 'string' && TIMELINES[EXP.rec] === undefined) loadTimeline(EXP.rec);
+}
+
+// A fresh session (a link-up or a snapshot: every value comes again) keeps a restart not shown yet: the On QNX tile and
+// what is known of the restart stay until it is shown, the replay's last sample, or a new run. null: none pending.
+function pendingRestart() {
+  if ((tile === null && anchor === null && rise === null) || atReplayEnd()) return null;
+  return { tile: tile ?? { pid: S['Services.StopLogic.Pid'], gen: S['Services.StopLogic.Generation'] },
+           tileUntil: tile !== null ? tileUntil : Infinity, anchor, rise, claimed, seenGen, toastAt, toastKind, genMarks,
+           seq: num(S['Replay.Seq']) };
+}
+
+function keepRestart(k) {
+  if (k === null) return;
+  ({ tile, tileUntil, anchor, rise, claimed, seenGen, toastAt, toastKind, genMarks } = k);
+  carrySeq = k.seq;
+}
+
+function onLink(up) {
+  if (up && !linkUp) {
+    connects++;
+    const k = pendingRestart();
+    clearSession(true);
+    keepRestart(k);
+  }
+  setLink(up);
+}
+
+function onSnap(o) {
+  const k = pendingRestart();
+  clearSession(true);
+  keepRestart(k);
+  for (const [n, v] of Object.entries(o.s)) apply(n, v, true);
+  if (o.kill) onKill(o.kill);
+  stopX = S['Safety.StopActive'] === true ? clampX(S['Model.Distance']) : null;
+  volts = o.history.map(p => [p[0], p[1]]);
+  xDraw = clampX(S['Model.Distance']);
+  setExpected(o.expected);
+  connects = o.connects;
+  setLink(o.link);
+}
+
+function connect() {
+  const es = new EventSource('/events');
+  es.onmessage = m => {
+    const o = JSON.parse(m.data);
+    if (o.k === 'snap') onSnap(o);
+    else if (o.k === 'v') apply(o.n, o.v, false);
+    else if (o.k === 'link') onLink(o.up);
+    else if (o.k === 'kill') onKill(o);
+    else if (o.k === 'expected') setExpected(o);
+  };
+  es.onerror = () => setLink(false);
+}
+
+function el(tag, cls, text) {
+  const e = document.createElement(tag);
+  if (cls) e.className = cls;
+  if (text !== undefined) e.textContent = text;
+  return e;
+}
+
+// '<claim> in <PASS>/<runs>' plus the non-zero FAIL and INVALID counts.
+function claimText(cls) {
+  const c = cls.counts, extra = [];
+  if (c.FAIL) extra.push(c.FAIL + ' FAIL');
+  if (c.INVALID) extra.push(c.INVALID + ' INVALID');
+  return cls.claim + ' in ' + c.PASS + '/' + cls.runs.length + (extra.length ? ' (' + extra.join(', ') + ')' : '');
+}
+
+// The text of one scoreboard cell: the stop sample of a PASS or FAIL run, INVALID, or empty for a pending slot.
+function cellText(run) {
+  if (!run) return '';
+  if (run.result === 'INVALID') return 'INVALID';
+  if (run.result === 'PASS' || run.result === 'FAIL') return num(run.stop) === null ? 'no stop' : '#' + run.stop;
+  return '';
+}
+
+function renderSummary(s) {
+  const t = s.totals;
+  let batch = 'batch ' + s.batch + ' · commit ' + String(s.git_commit).slice(0, 7) + ' · PASS ' + t.PASS +
+              ' · FAIL ' + t.FAIL + ' · INVALID ' + t.INVALID;
+  if (t.pending > 0) batch += ' · ' + t.pending + ' pending';
+  const rows = document.createDocumentFragment();
+  let i = 0;
+  for (const cls of s.classes) {
+    const row = el('div', 'sb-row');
+    row.dataset.class = cls.id;
+    const cells = el('div', 'sb-cells');
+    const n = Math.max(cls.planned, cls.runs.length);
+    cells.style.setProperty('--n', n);
+    for (let k = 0; k < n; k++) {
+      const run = k < cls.runs.length ? cls.runs[k] : null;
+      const cell = el('div', 'sb-cell', cellText(run));
+      cell.dataset.result = run ? run.result : 'pending';
+      if (run) { cell.dataset.run = run.run_id; cell.title = run.run_id + ': ' + run.reason; }
+      cell.style.setProperty('--i', i++);
+      cells.appendChild(cell);
+    }
+    row.append(el('div', 'sb-label', cls.short), cells, el('div', 'sb-claim', claimText(cls)));
+    rows.appendChild(row);
+  }
+  $('sb-batch').textContent = batch;
+  $('sb-note').textContent = s.purpose === 'internal' ? 'internal batch – not published evidence' : '';
+  $('sb-kill').textContent = 'samestop-stoplogic killed mid-replay in ' + t.killed + '/' + t.runs + ' runs';
+  $('sb-rows').replaceChildren(rows);
+  $('scoreboard').hidden = false;
+}
+
+function applyCase(c) {
+  CASE = c;
+  $('case').textContent = 'Case ' + c.id;
+  $('casetitle').textContent = c.title;
+}
+
+const cv = $('scene'), cx = cv.getContext('2d'), sp = $('spark'), sx = sp.getContext('2d');
+const tc = $('timeline'), tx = tc.getContext('2d');
+function fit(c, g) {
+  const r = c.getBoundingClientRect(), d = devicePixelRatio || 1;
+  if (c.width !== Math.round(r.width * d) || c.height !== Math.round(r.height * d)) {
+    c.width = Math.round(r.width * d); c.height = Math.round(r.height * d);
+  }
+  g.setTransform(d, 0, 0, d, 0, 0);
+  return r;
+}
+function rr(g, x, y, w, h, r) { g.beginPath(); g.roundRect(x, y, w, h, r); }
+function vline(g, x, y0, y1, color, width, dash) {
+  g.strokeStyle = color; g.lineWidth = width; g.setLineDash(dash || []);
+  g.beginPath(); g.moveTo(x, y0); g.lineTo(x, y1); g.stroke(); g.setLineDash([]);
+}
+
+function drawScene(lamp) {
+  const r = fit(cv, cx), W = r.width, H = r.height;
+  const x0 = 120, x1 = W - 70, ppm = (x1 - x0) / AISLE;
+  const top = 96, bottom = H - 10, room = Math.max(60, bottom - top);   // below the lamp and the stop banner
+  const laneH = Math.min(170, room * 0.42), cy = top + room / 2 - 8, ly0 = cy - laneH / 2, ly1 = cy + laneH / 2;
+  const rackH = Math.max(14, Math.min(90, ly0 - 18 - top, bottom - ly1 - 34));
+  cx.fillStyle = C.bg; cx.fillRect(0, 0, W, H);
+  // racks above and below the aisle, a bay every 2.5 m
+  for (const ry of [Math.round(ly0 - 18 - rackH), Math.round(ly1 + 34)]) {
+    cx.fillStyle = '#1b1b1b'; cx.fillRect(x0 - 10, ry, x1 - x0 + 20, rackH);
+    for (let m = 0; m < AISLE; m += 2.5) {
+      const bx = x0 + m * ppm;
+      cx.strokeStyle = '#333'; cx.lineWidth = 2; cx.strokeRect(bx + 2, ry + 2, 2.5 * ppm - 4, rackH - 4);
+      if ((m * 4 + ry) % 3 !== 1 && rackH > 24) { cx.fillStyle = '#2a2622'; rr(cx, bx + 8, ry + 8, 2.5 * ppm - 16, rackH - 16, 3); cx.fill(); }
+    }
+  }
+  // aisle
+  cx.fillStyle = C.surface; cx.fillRect(x0 - 10, ly0, x1 - x0 + 20, laneH);
+  cx.setLineDash([14, 10]); cx.strokeStyle = '#3d3d3d'; cx.lineWidth = 2;
+  for (const y of [ly0 + 6, ly1 - 6]) { cx.beginPath(); cx.moveTo(x0 - 10, y); cx.lineTo(x1 + 10, y); cx.stroke(); }
+  cx.setLineDash([]);
+  // distance ticks every 10 m
+  cx.fillStyle = C.text2; cx.font = '12px ' + MONO; cx.textAlign = 'center';
+  for (let m = 0; m <= AISLE; m += 10) {
+    const tx0 = x0 + m * ppm;
+    cx.fillRect(tx0 - 1, ly1 + 4, 2, 8);
+    cx.fillText(m + ' m', tx0, ly1 + 27);
+  }
+  // robot: eased towards the reported distance; stays where it is while no distance is known
+  if (num(S['Model.Distance']) !== null) {
+    xDraw += (clampX(S['Model.Distance']) - xDraw) * 0.45;
+    if (!trail.length || Math.abs(trail[trail.length - 1] - xDraw) > 0.05) trail.push(xDraw);
+    if (trail.length > 800) trail.shift();
+  }
+  const px = x0 + xDraw * ppm;
+  cx.strokeStyle = 'rgba(51,140,237,.35)'; cx.lineWidth = 3; cx.beginPath();
+  trail.forEach((t, i) => { const tx1 = x0 + t * ppm; i ? cx.lineTo(tx1, cy) : cx.moveTo(tx1, cy); });
+  cx.stroke();
+  // where the protective stop latched
+  if (stopX !== null) vline(cx, x0 + stopX * ppm, ly0 - 8, ly1 + 8, C.crit, 2, [6, 5]);
+  // pallet robot, top view: body, forks, status bar and halo in the lamp colour, lidar
+  const col = lampColor(lamp);
+  const bw = Math.max(1.2 * ppm, 46), bh = Math.min(laneH * 0.62, Math.max(0.8 * ppm, 34));
+  cx.save(); cx.translate(px, cy);
+  cx.shadowColor = col; cx.shadowBlur = 22;
+  cx.fillStyle = '#d6d6d6'; rr(cx, -bw, -bh / 2, bw, bh, 6); cx.fill();
+  cx.shadowBlur = 0;
+  cx.fillStyle = '#9a9a9a'; for (const fy of [-bh * 0.32, bh * 0.18]) cx.fillRect(0, fy, bw * 0.55, bh * 0.14);
+  cx.fillStyle = col; rr(cx, -bw + 6, -bh / 2 + 6, 10, bh - 12, 3); cx.fill();
+  cx.fillStyle = '#2b2b2b'; cx.beginPath(); cx.arc(-bw * 0.22, 0, bh * 0.17, 0, 7); cx.fill();
+  cx.restore();
+}
+
+function drawSpark() {
+  const r = fit(sp, sx), W = r.width, H = r.height;
+  const cur = num(S['Replay.Seq']) ?? (volts.length ? volts[volts.length - 1][0] : 0);
+  const hi = Math.max(WINDOW, cur), lo = hi - WINDOW;
+  while (volts.length && volts[0][0] < lo) volts.shift();
+  const vmin = 40, vmax = 49, y = v => 6 + (vmax - Math.max(vmin, Math.min(vmax, v))) / (vmax - vmin) * (H - 12);
+  sx.clearRect(0, 0, W, H);
+  sx.strokeStyle = C.line; sx.lineWidth = 1; sx.strokeRect(0.5, 0.5, W - 1, H - 1);
+  sx.strokeStyle = C.crit; sx.setLineDash([4, 4]); sx.beginPath(); sx.moveTo(0, y(42)); sx.lineTo(W, y(42)); sx.stroke(); sx.setLineDash([]);
+  sx.fillStyle = C.text2; sx.font = '12px ' + MONO; sx.textAlign = 'left';
+  sx.fillText('42.0 V', 6, y(42) + 14);
+  const cap = 'last ' + WINDOW + ' input samples';
+  if (sx.measureText(cap).width + 12 <= W) sx.fillText(cap, 6, 17);
+  if (volts.length < 2) return;
+  sx.strokeStyle = C.series; sx.lineWidth = 2; sx.lineJoin = 'round'; sx.beginPath();
+  volts.forEach(([s, v], i) => { const X = (s - lo) / WINDOW * W; i ? sx.lineTo(X, y(v)) : sx.moveTo(X, y(v)); });
+  sx.stroke();
+}
+
+// Timeline geometry, in CSS px: a left gutter for the threshold label, the phase-name strip on top, three label
+// rows (field flag, expected stop, stop needle) above the plot, the x axis below it.
+const TL_LEFT = 62, TL_RIGHT = 14, TL_STRIP = 12, TL_ROWS = [28, 43, 58], TL_TOP = 66;
+let tlStatic = null;
+
+// [left, right] of a label beside x: on the given side, or on the other one at a canvas edge. Sets the label font.
+function labelSpan(g, W, text, x, side, bold) {
+  g.font = (bold ? '700 ' : '600 ') + '12px ' + MONO;
+  const w = g.measureText(text).width;
+  let l = side === 'right' ? x + 5 : x - 5 - w;
+  if (l + w > W - 2) l = x - 5 - w;
+  if (l < 2) l = x + 5;
+  return [l, l + w];
+}
+
+function drawLabel(g, W, text, x, y, color, side, bold) {
+  const [l, r] = labelSpan(g, W, text, x, side, bold);
+  g.fillStyle = C.bg; g.fillRect(l - 3, y - 11, r - l + 6, 15);
+  g.fillStyle = color; g.textAlign = 'left'; g.fillText(text, l, y);
+  return [l, r];
+}
+
+// The parts of the timeline that change only with the recording or the canvas size, drawn once.
+function buildTimelineStatic(tl, W, H, d, key) {
+  const n = tl.voltage.length, w = Math.max(1, Math.floor(W - TL_LEFT - TL_RIGHT));
+  const pt = TL_TOP, pb = Math.max(pt + 20, H - 22), thr = CASE.battery_threshold_v;
+  let vmin = Infinity, vmax = -Infinity;
+  for (const v of tl.voltage) if (num(v) !== null) { vmin = Math.min(vmin, v); vmax = Math.max(vmax, v); }
+  if (vmin === Infinity) { vmin = thr; vmax = thr; }
+  const lo = Math.floor(Math.min(vmin, thr) - 0.5), hi = Math.ceil(vmax + 0.5);
+  const y = v => pt + (hi - v) / (hi - lo) * (pb - pt);
+  const x = s => TL_LEFT + seqColumn(Math.min(n - 1, Math.max(0, s)), n, w) + 0.5;
+  const off = document.createElement('canvas');
+  off.width = Math.round(W * d); off.height = Math.round(H * d);
+  const o = off.getContext('2d');
+  o.setTransform(d, 0, 0, d, 0, 0);
+  o.fillStyle = C.bg; o.fillRect(0, 0, W, H);
+  // phase bands, names in the strip above the plot where they fit
+  o.font = '12px ' + MONO; o.textAlign = 'left';
+  tl.phases.forEach((ph, i) => {
+    const a = x(ph.seq) - 0.5, b = i + 1 < tl.phases.length ? x(tl.phases[i + 1].seq) - 0.5 : TL_LEFT + w;
+    o.fillStyle = i % 2 ? '#222' : '#1b1b1b'; o.fillRect(a, pt, b - a, pb - pt);
+    if (o.measureText(ph.name).width + 8 <= b - a) { o.fillStyle = C.text2; o.fillText(ph.name, a + 4, TL_STRIP); }
+  });
+  o.strokeStyle = C.line; o.lineWidth = 1; o.strokeRect(TL_LEFT - 0.5, pt - 0.5, w + 1, pb - pt + 1);
+  // the threshold
+  o.strokeStyle = C.crit; o.lineWidth = 1; o.setLineDash([5, 4]);
+  o.beginPath(); o.moveTo(TL_LEFT, Math.round(y(thr)) + 0.5); o.lineTo(TL_LEFT + w, Math.round(y(thr)) + 0.5); o.stroke();
+  o.setLineDash([]);
+  o.font = '600 12px ' + MONO; o.fillStyle = C.crit; o.textAlign = 'right';
+  o.fillText(thr.toFixed(1) + ' V', TL_LEFT - 6, y(thr) + 4);
+  // where the field robot stopped: the line goes under the voltage, so a low column next to it stays visible
+  const fx = tl.field_stop ? x(tl.field_stop.seq) : null;
+  if (fx !== null) {
+    vline(o, fx, 17, pb, '#efefef', 1.5);
+    o.fillStyle = '#efefef'; o.beginPath(); o.moveTo(fx, 17); o.lineTo(fx + 9, 20.5); o.lineTo(fx, 24); o.fill();
+  }
+  // the voltage: one vertical stroke per pixel column from its min to its max, red where the min is below the threshold
+  let lowcols = 0;
+  minmaxColumns(tl.voltage, w).forEach((mm, c) => {
+    if (mm === null) return;
+    const red = mm[0] < thr, y0 = y(mm[1]), y1 = y(mm[0]);
+    if (red) lowcols++;
+    o.fillStyle = red ? C.crit : C.series;
+    o.fillRect(TL_LEFT + c - (red ? 1 : 0.5), y0 - 1, red ? 3 : 2, Math.max(2, y1 - y0 + 2));
+  });
+  // x axis: a tick every 500 input samples with its number, and the axis label
+  o.font = '12px ' + MONO; o.fillStyle = C.text2; o.textAlign = 'left';
+  const axis = 'input sample', ax = TL_LEFT + w - o.measureText(axis).width;
+  o.fillText(axis, ax, H - 6);
+  let lastRight = -1e9;
+  for (let s = 0; s < n; s += 500) {
+    const tx0 = x(s), t = String(s), tw = o.measureText(t).width, l = tx0 - tw / 2;
+    o.fillRect(tx0 - 0.5, pb, 1, 4);
+    if (l < lastRight + 8 || l + tw > ax - 10) continue;
+    o.fillText(t, l, H - 6);
+    lastRight = l + tw;
+  }
+  const fieldSpan = fx === null ? null : drawLabel(o, W, 'field: stopped here', fx + 9, TL_ROWS[0], '#efefef', 'right');
+  return { key, canvas: off, x, y, pt, pb, fieldSpan, lowcols: String(lowcols),
+           phases: tl.phases.map(p => p.seq + ':' + p.name).join(','),
+           field: tl.field_stop ? String(tl.field_stop.seq) : '' };
+}
+
+// The v2 rule's largest low window of this session that it left without a stop, and its value: { low, a } or null.
+function dipNote() {
+  if (CASE === null || S['Services.StopLogic.Variant'] !== 'v2') return null;
+  const holdS = CASE.v2_hold_ms / 1000;
+  let best = null;
+  for (const r of lowRuns) {
+    const end = r.closed ? runEnd(r.low) : null;
+    if (end === null) continue;
+    const a = debounceSeconds(end, r.low, CASE.frame_period_ms, holdS);
+    if (a < holdS && (best === null || a >= best.a)) best = { low: r.low, a };
+  }
+  return best;
+}
+
+function ring(g, x, y, color) {
+  g.beginPath(); g.arc(x, y, 8, 0, 7); g.strokeStyle = C.bg; g.lineWidth = 5; g.stroke();
+  g.beginPath(); g.arc(x, y, 8, 0, 7); g.strokeStyle = color; g.lineWidth = 2; g.stroke();
+}
+
+// The stop needle's label: what made the current rule stop on a battery reading, and the stop sample.
+function needleText(stop) {
+  const thr = CASE.battery_threshold_v.toFixed(1), rule = S['Services.StopLogic.Variant'];
+  if (S['Safety.StopReason'] === 'BATTERY_CRITICAL') {
+    if (rule === 'v1') return 'one reading < ' + thr + ' V → STOP #' + stop;
+    if (rule === 'v2') return (CASE.v2_hold_ms / 1000).toFixed(1) + ' s below ' + thr + ' V → STOP #' + stop;
+  }
+  return '#' + stop;
+}
+
+function setAttr(e, name, value) { if (e.getAttribute(name) !== value) e.setAttribute(name, value); }
+const TL_ATTRS = ['data-rec', 'data-playhead', 'data-needle', 'data-genmark', 'data-expected', 'data-field', 'data-phases', 'data-lowcols',
+                  'data-dip'];
+
+function drawTimeline(now) {
+  const r = fit(tc, tx), W = r.width, H = r.height, d = devicePixelRatio || 1;
+  const tl = typeof EXP.rec === 'string' ? TIMELINES[EXP.rec] : undefined;
+  if (CASE === null || !tl || tl === 'loading') {
+    tx.fillStyle = C.bg; tx.fillRect(0, 0, W, H);
+    tx.fillStyle = C.text2; tx.font = '14px ' + MONO; tx.textAlign = 'center';
+    tx.fillText('waiting for a known recording', W / 2, H / 2);
+    for (const a of TL_ATTRS) setAttr(tc, a, '');
+    return;
+  }
+  const key = EXP.rec + ' ' + W + 'x' + H + ' ' + d;
+  if (tlStatic === null || tlStatic.key !== key) tlStatic = buildTimelineStatic(tl, W, H, d, key);
+  const st = tlStatic;
+  tx.save(); tx.setTransform(1, 0, 0, 1, 0, 0); tx.drawImage(st.canvas, 0, 0); tx.restore();
+  const seq = num(S['Replay.Seq']);
+  const needle = S['Safety.StopActive'] === true ? num(S['Safety.StopSeq']) : null;
+  const expected = num(EXP.stop);
+  if (seq !== null) { const px = st.x(seq); tx.fillStyle = C.series; tx.fillRect(px - 1, st.pt - 4, 2, st.pb - st.pt + 8); }
+  // lines first, then the labels over them; each label row keeps its labels apart
+  const used = [st.fieldSpan ? [st.fieldSpan] : [], [], []];
+  const free = (row, sp) => used[row].every(u => sp[1] + 10 <= u[0] || u[1] + 10 <= sp[0]);
+  const labels = [];
+  if (expected !== null) {
+    const ex = st.x(expected);
+    vline(tx, ex, TL_ROWS[1] - 11, st.pb, C.text2, 1, [3, 3]);
+    labels.push(['expected #' + expected, ex, 1, C.text2, 'left', false]);
+    used[1].push(labelSpan(tx, W, 'expected #' + expected, ex, 'left', false));
+  }
+  if (needle !== null) {
+    const nx = st.x(needle), text = needleText(needle), v = num(tl.voltage[needle]);
+    vline(tx, nx, TL_ROWS[2] - 11, st.pb, C.crit, 2);
+    if (S['Safety.StopReason'] === 'BATTERY_CRITICAL' && v !== null) ring(tx, nx, st.y(v), C.crit);   // the reading that stopped it
+    labels.push([text, nx, 2, C.crit, 'right', true]);
+    used[2].push(labelSpan(tx, W, text, nx, 'right', true));
+  }
+  // without a stop: the v2 window the rule left, ringed at its first low reading, with the rule's own value
+  const dip = needle === null ? dipNote() : null;
+  if (dip !== null) {
+    const dx = st.x(dip.low), v = num(tl.voltage[dip.low]), holdS = CASE.v2_hold_ms / 1000;
+    const text = 'below ' + CASE.battery_threshold_v.toFixed(1) + ' V for ' + dip.a.toFixed(2) + ' s < ' + holdS.toFixed(1) +
+                 ' s → no stop at this dip';
+    let pick = [2, 'right'];
+    for (const [row, side] of [[2, 'right'], [2, 'left'], [1, 'right'], [1, 'left'], [0, 'left'], [0, 'right']]) {
+      if (free(row, labelSpan(tx, W, text, dx, side, true))) { pick = [row, side]; break; }
+    }
+    if (v !== null) { vline(tx, dx, TL_ROWS[pick[0]] - 11, st.y(v) - 9, C.warn, 1, [3, 3]); ring(tx, dx, st.y(v), C.warn); }
+    labels.push([text, dx, pick[0], C.warn, pick[1], true]);
+    used[pick[0]].push(labelSpan(tx, W, text, dx, pick[1], true));
+  }
+  const marks = genMarks.filter(m => now >= m[2]);
+  for (const [s, gen] of marks) {
+    const gx = st.x(s), text = GEN_MARK_TEXT(gen);
+    let pick = [2, 'left'];
+    for (const [row, side] of [[2, 'left'], [1, 'left'], [0, 'left'], [2, 'right'], [1, 'right'], [0, 'right']]) {
+      if (free(row, labelSpan(tx, W, text, gx, side, false))) { pick = [row, side]; break; }
+    }
+    vline(tx, gx, TL_ROWS[pick[0]] - 11, st.pb, C.warn, 2);
+    labels.push([text, gx, pick[0], C.warn, pick[1], false]);
+    used[pick[0]].push(labelSpan(tx, W, text, gx, pick[1], false));
+  }
+  for (const [text, x, row, color, side, bold] of labels) drawLabel(tx, W, text, x, TL_ROWS[row], color, side, bold);
+  setAttr(tc, 'data-rec', EXP.rec);
+  setAttr(tc, 'data-playhead', seq === null ? '' : String(seq));
+  setAttr(tc, 'data-needle', needle === null ? '' : String(needle));
+  setAttr(tc, 'data-genmark', marks.map(m => m[0] + ':' + m[1]).join(','));
+  setAttr(tc, 'data-expected', expected === null ? '' : String(expected));
+  setAttr(tc, 'data-field', st.field);
+  setAttr(tc, 'data-phases', st.phases);
+  setAttr(tc, 'data-lowcols', st.lowcols);
+  setAttr(tc, 'data-dip', dip === null ? '' : dip.low + ':' + dip.a.toFixed(2));
+}
+
+function setText(e, text) { if (e.textContent !== text) e.textContent = text; }
+
+function expectedText() {
+  if (EXP.rec === null || EXP.rec === undefined) return '(expected: unknown)';
+  if (EXP.stop === null || EXP.stop === undefined) return '(expected: no stop)';
+  return '(expected #' + EXP.stop + ')';
+}
+
+// What the lamp shows: nothing while the link is down; STOPPED at once; HOLD until HOLD_SHOW_SECONDS have passed.
+function lampState(now) {
+  if (!linkUp) return null;
+  const st = S['Model.State'];
+  if (st !== 'STOPPED' && now < holdUntil && (st === 'DRIVE' || st === 'IDLE' || st === 'HOLD')) return 'HOLD';
+  return st;
+}
+
+function hud(now, lamp) {
+  setText($('rid'), shown(S['Replay.RecordingId']));
+  setText($('rule'), 'rule ' + shown(S['Services.StopLogic.Variant']));
+  const lampEl = $('lamp');
+  setText(lampEl, shown(lamp));
+  lampEl.style.backgroundColor = lampColor(lamp);
+  lampEl.style.color = lamp === 'HOLD' ? '#121212' : '#fff';
+  const stop = $('stop');
+  if (linkUp && S['Safety.StopActive'] === true) {
+    setText(stop, 'PROTECTIVE STOP – ' + shown(S['Safety.StopReason']) + ' – latched at input sample #' +
+                  shown(S['Safety.StopSeq']) + ' ' + expectedText());
+    stop.style.display = 'block';
+  } else stop.style.display = 'none';
+  const toast = $('toast');
+  settle(now);
+  if (linkUp && now >= toastAt && now - toastAt < TOAST_SECONDS * 1000) {
+    const g = shown(S['Services.StopLogic.Generation']), p = shown(S['Services.StopLogic.Pid']);
+    const text = toastKind === 'stopped' ? TOAST_STOPPED_TEXT : toastKind === 'during' ? TOAST_DURING_TEXT : TOAST_TEXT;
+    setText(toast, text(g, p));
+    toast.style.display = 'block';
+  } else toast.style.display = 'none';
+  const seq = $('seq').children;
+  setText(seq[0], S['Replay.Seq'] === undefined ? '-' : '#' + shown(S['Replay.Seq']));
+  setText(seq[1], S['Replay.FrameCount'] === undefined ? '' : ' of ' + shown(S['Replay.FrameCount']));
+  setText($('bat').children[0], fix(S['Battery.Voltage'], 1));
+  setText($('spd').children[0], fix(S['Model.Speed'], 2));
+  setText($('spds'), 'cmd ' + fix(S['Drive.CmdSpeed'], 2) + ' · limit ' + fix(S['Drive.SpeedLimit'], 2) +
+                     ' · target ' + fix(S['Drive.TargetSpeed'], 2));
+  setText($('dist').children[0], fix(S['Model.Distance'], 1));
+  const q = tile ?? { pid: S['Services.StopLogic.Pid'], gen: S['Services.StopLogic.Generation'] };
+  setText($('qnx'), 'stoplogic pid ' + shown(q.pid) + ' · start #' + shown(q.gen) + ' · drive pid ' +
+                    shown(S['Services.Drive.Pid']));
+  const db = $('debounce');
+  const showDb = CASE !== null && S['Services.StopLogic.Variant'] === 'v2';
+  if (db.hidden === showDb) db.hidden = !showDb;
+  if (CASE !== null) {
+    const holdS = CASE.v2_hold_ms / 1000, thr = CASE.battery_threshold_v;
+    const a = liveSeconds(), peak = peakSeconds();
+    setText($('debounce-txt'), 'below ' + thr.toFixed(1) + ' V: ' + a.toFixed(2) + ' s of ' + holdS.toFixed(1) + ' s');
+    const bar = $('debounce-bar');
+    bar.style.width = (Math.min(1, a / holdS) * 100) + '%';
+    bar.classList.toggle('full', a >= holdS);
+    const pk = $('debounce-peak');
+    pk.style.left = (Math.min(1, peak / holdS) * 100) + '%';
+    pk.style.visibility = peak > 0 ? 'visible' : 'hidden';
+    setAttr(db, 'data-a', a.toFixed(2));
+    setAttr(db, 'data-peak', peak.toFixed(2));
+  }
+  if (DEBUG) setText($('dbg'), 'link ' + (linkUp ? 'up' : 'down') + ' · connects ' + connects);
+}
+
+function frame(now) {
+  const lamp = lampState(now);
+  drawScene(lamp); drawSpark(); drawTimeline(now); hud(now, lamp);
+  requestAnimationFrame(frame);
+}
+
+// Start: the case first, then the batch summary, then the signals, so every event is applied with the case known.
+async function start() {
+  try { const r = await fetch('/case'); if (r.ok) applyCase(await r.json()); } catch (e) { /* no case: shown without it */ }
+  try { const r = await fetch('/summary'); if (r.ok) renderSummary(await r.json()); } catch (e) { $('scoreboard').hidden = true; }
+  connect();
+}
+if (DEBUG) $('dbg').style.display = 'block';
+setLink(false);
+requestAnimationFrame(frame);
+start();
+</script>
+</body>
+</html>

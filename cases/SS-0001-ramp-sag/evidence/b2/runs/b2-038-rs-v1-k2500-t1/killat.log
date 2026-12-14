@@ -1,0 +1,2 @@
+ARM requested=2500 policy=RR prio=20 runmask=0x2 target_pid=41082908
+KILL requested=2500 actual=2500 pid=41082908

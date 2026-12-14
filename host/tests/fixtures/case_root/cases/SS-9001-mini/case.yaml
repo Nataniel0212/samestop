@@ -1,0 +1,9 @@
+id: SS-9001
+title: "Mini case for the live view tests"
+synthetic: true
+frame_period_ms: 20
+battery_threshold_v: 42.0
+v2_hold_ms: 2000
+sessions:
+  mini: sessions/mini.jsonl
+expected: sessions/expected.json

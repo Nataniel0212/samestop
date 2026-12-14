@@ -1,0 +1,14 @@
+SameStop
+Copyright 2026 Nataniel
+
+Licensed under the Apache License, Version 2.0 (see LICENSE).
+
+QPP (QNX POSIX Publish Subscribe Service) is fetched from upstream
+(https://github.com/qnx/qnx-posix-publish-subscribe) v1.1.0 @ b5ca892 at
+build time and is not included in this repository.
+
+The ROS 2 message definitions in recordings/msgs/ are copied from
+ros2/common_interfaces (https://github.com/ros2/common_interfaces:
+geometry_msgs, nav_msgs, sensor_msgs, std_msgs) and ros2/rcl_interfaces
+(https://github.com/ros2/rcl_interfaces: builtin_interfaces), both licensed
+under the Apache License, Version 2.0.

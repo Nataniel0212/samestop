@@ -1,0 +1,21 @@
+{
+ "shm": {
+  "shm": "present",
+  "run_id": "b2-026-rs-v1-k2500-t2",
+  "rule": "v1",
+  "generation": 2,
+  "latched": 1,
+  "stop_seq": 2010,
+  "reason": "BATTERY_CRITICAL",
+  "low_since_seq": 2010,
+  "last_seq": 4499
+ },
+ "qpp": {
+  "Robot/Safety/StopSeq": "2010",
+  "Robot/Safety/StopActive": "true",
+  "Robot/Safety/StopReason": "BATTERY_CRITICAL",
+  "Robot/Replay/Seq": "4499",
+  "Robot/Services/StopLogic/Generation": "2",
+  "Robot/Services/StopLogic/Pid": "28119061"
+ }
+}

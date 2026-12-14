@@ -1,0 +1,944 @@
+{
+ "schema": "samestop.summary/1",
+ "case": "SS-0001-ramp-sag",
+ "case_id": "SS-0001",
+ "case_title": "Pallet robot stopped mid-aisle at 19% battery",
+ "batch": "det-9",
+ "purpose": "internal",
+ "synthetic": true,
+ "git_commit": "0123456789abcdef0123456789abcdef01234567",
+ "git_dirty": false,
+ "tool": "samestop 0.1",
+ "catalog_sha256": "1111111111111111111111111111111111111111111111111111111111111111",
+ "mapping_sha256": "2222222222222222222222222222222222222222222222222222222222222222",
+ "mapping_digest": "3333333333333333333333333333333333333333333333333333333333333333",
+ "sessions": {
+  "ramp_sag": {
+   "sha256": "4444444444444444444444444444444444444444444444444444444444444444",
+   "recording_id": "ramp_sag.mcap#7da3153d",
+   "synthetic": true
+  },
+  "sustained_low": {
+   "sha256": "5555555555555555555555555555555555555555555555555555555555555555",
+   "recording_id": "sustained_low.mcap#2ca21fad",
+   "synthetic": true
+  }
+ },
+ "vms": [
+  "t1",
+  "t2"
+ ],
+ "complete": true,
+ "totals": {
+  "planned": 80,
+  "runs": 80,
+  "pending": 0,
+  "PASS": 0,
+  "FAIL": 40,
+  "INVALID": 40,
+  "killed": 80
+ },
+ "headline": "ramp_sag v1 (as shipped): STOP at #2010 in 0/20 (10 FAIL, 10 INVALID) · ramp_sag v1, killed after the stop: still stopped at #2010 in 0/20 (10 FAIL, 10 INVALID) · ramp_sag v2 (fix): no stop in 0/20 (10 FAIL, 10 INVALID) · sustained_low v2 (truly low battery): STOP at #2103 in 0/20 (10 FAIL, 10 INVALID) · samestop-stoplogic killed mid-replay in 80/80 runs",
+ "classes": [
+  {
+   "id": "rs-v1-k1500",
+   "label": "v1 as shipped – ramp_sag – stop logic killed at input sample 1500",
+   "short": "ramp_sag v1 (as shipped)",
+   "rec": "ramp_sag",
+   "rule": "v1",
+   "kill_at": 1500,
+   "expected_stop": 2010,
+   "claim": "STOP at #2010",
+   "planned": 20,
+   "counts": {
+    "PASS": 0,
+    "FAIL": 10,
+    "INVALID": 10
+   },
+   "stops": [
+    {
+     "stop": null,
+     "count": 10
+    }
+   ],
+   "killed": 20,
+   "runs": [
+    {
+     "n": 1,
+     "run_id": "det-9-001-rs-v1-k1500-t1",
+     "vm": "t1",
+     "result": "FAIL",
+     "stop": null,
+     "killed": true,
+     "reason": "stopped at no stop (QPP no stop), expected #2010",
+     "path": "runs/det-9-001-rs-v1-k1500-t1/"
+    },
+    {
+     "n": 5,
+     "run_id": "det-9-005-rs-v1-k1500-t2",
+     "vm": "t2",
+     "result": "INVALID",
+     "stop": null,
+     "killed": true,
+     "reason": "a validity check of the stop logic's input failed (details kept in the internal archive)",
+     "path": "runs/det-9-005-rs-v1-k1500-t2/"
+    },
+    {
+     "n": 9,
+     "run_id": "det-9-009-rs-v1-k1500-t1",
+     "vm": "t1",
+     "result": "FAIL",
+     "stop": null,
+     "killed": true,
+     "reason": "stopped at no stop (QPP no stop), expected #2010",
+     "path": "runs/det-9-009-rs-v1-k1500-t1/"
+    },
+    {
+     "n": 13,
+     "run_id": "det-9-013-rs-v1-k1500-t2",
+     "vm": "t2",
+     "result": "INVALID",
+     "stop": null,
+     "killed": true,
+     "reason": "a validity check of the stop logic's input failed (details kept in the internal archive)",
+     "path": "runs/det-9-013-rs-v1-k1500-t2/"
+    },
+    {
+     "n": 17,
+     "run_id": "det-9-017-rs-v1-k1500-t1",
+     "vm": "t1",
+     "result": "FAIL",
+     "stop": null,
+     "killed": true,
+     "reason": "stopped at no stop (QPP no stop), expected #2010",
+     "path": "runs/det-9-017-rs-v1-k1500-t1/"
+    },
+    {
+     "n": 21,
+     "run_id": "det-9-021-rs-v1-k1500-t2",
+     "vm": "t2",
+     "result": "INVALID",
+     "stop": null,
+     "killed": true,
+     "reason": "a validity check of the stop logic's input failed (details kept in the internal archive)",
+     "path": "runs/det-9-021-rs-v1-k1500-t2/"
+    },
+    {
+     "n": 25,
+     "run_id": "det-9-025-rs-v1-k1500-t1",
+     "vm": "t1",
+     "result": "FAIL",
+     "stop": null,
+     "killed": true,
+     "reason": "stopped at no stop (QPP no stop), expected #2010",
+     "path": "runs/det-9-025-rs-v1-k1500-t1/"
+    },
+    {
+     "n": 29,
+     "run_id": "det-9-029-rs-v1-k1500-t2",
+     "vm": "t2",
+     "result": "INVALID",
+     "stop": null,
+     "killed": true,
+     "reason": "a validity check of the stop logic's input failed (details kept in the internal archive)",
+     "path": "runs/det-9-029-rs-v1-k1500-t2/"
+    },
+    {
+     "n": 33,
+     "run_id": "det-9-033-rs-v1-k1500-t1",
+     "vm": "t1",
+     "result": "FAIL",
+     "stop": null,
+     "killed": true,
+     "reason": "stopped at no stop (QPP no stop), expected #2010",
+     "path": "runs/det-9-033-rs-v1-k1500-t1/"
+    },
+    {
+     "n": 37,
+     "run_id": "det-9-037-rs-v1-k1500-t2",
+     "vm": "t2",
+     "result": "INVALID",
+     "stop": null,
+     "killed": true,
+     "reason": "a validity check of the stop logic's input failed (details kept in the internal archive)",
+     "path": "runs/det-9-037-rs-v1-k1500-t2/"
+    },
+    {
+     "n": 41,
+     "run_id": "det-9-041-rs-v1-k1500-t1",
+     "vm": "t1",
+     "result": "FAIL",
+     "stop": null,
+     "killed": true,
+     "reason": "stopped at no stop (QPP no stop), expected #2010",
+     "path": "runs/det-9-041-rs-v1-k1500-t1/"
+    },
+    {
+     "n": 45,
+     "run_id": "det-9-045-rs-v1-k1500-t2",
+     "vm": "t2",
+     "result": "INVALID",
+     "stop": null,
+     "killed": true,
+     "reason": "a validity check of the stop logic's input failed (details kept in the internal archive)",
+     "path": "runs/det-9-045-rs-v1-k1500-t2/"
+    },
+    {
+     "n": 49,
+     "run_id": "det-9-049-rs-v1-k1500-t1",
+     "vm": "t1",
+     "result": "FAIL",
+     "stop": null,
+     "killed": true,
+     "reason": "stopped at no stop (QPP no stop), expected #2010",
+     "path": "runs/det-9-049-rs-v1-k1500-t1/"
+    },
+    {
+     "n": 53,
+     "run_id": "det-9-053-rs-v1-k1500-t2",
+     "vm": "t2",
+     "result": "INVALID",
+     "stop": null,
+     "killed": true,
+     "reason": "a validity check of the stop logic's input failed (details kept in the internal archive)",
+     "path": "runs/det-9-053-rs-v1-k1500-t2/"
+    },
+    {
+     "n": 57,
+     "run_id": "det-9-057-rs-v1-k1500-t1",
+     "vm": "t1",
+     "result": "FAIL",
+     "stop": null,
+     "killed": true,
+     "reason": "stopped at no stop (QPP no stop), expected #2010",
+     "path": "runs/det-9-057-rs-v1-k1500-t1/"
+    },
+    {
+     "n": 61,
+     "run_id": "det-9-061-rs-v1-k1500-t2",
+     "vm": "t2",
+     "result": "INVALID",
+     "stop": null,
+     "killed": true,
+     "reason": "a validity check of the stop logic's input failed (details kept in the internal archive)",
+     "path": "runs/det-9-061-rs-v1-k1500-t2/"
+    },
+    {
+     "n": 65,
+     "run_id": "det-9-065-rs-v1-k1500-t1",
+     "vm": "t1",
+     "result": "FAIL",
+     "stop": null,
+     "killed": true,
+     "reason": "stopped at no stop (QPP no stop), expected #2010",
+     "path": "runs/det-9-065-rs-v1-k1500-t1/"
+    },
+    {
+     "n": 69,
+     "run_id": "det-9-069-rs-v1-k1500-t2",
+     "vm": "t2",
+     "result": "INVALID",
+     "stop": null,
+     "killed": true,
+     "reason": "a validity check of the stop logic's input failed (details kept in the internal archive)",
+     "path": "runs/det-9-069-rs-v1-k1500-t2/"
+    },
+    {
+     "n": 73,
+     "run_id": "det-9-073-rs-v1-k1500-t1",
+     "vm": "t1",
+     "result": "FAIL",
+     "stop": null,
+     "killed": true,
+     "reason": "stopped at no stop (QPP no stop), expected #2010",
+     "path": "runs/det-9-073-rs-v1-k1500-t1/"
+    },
+    {
+     "n": 77,
+     "run_id": "det-9-077-rs-v1-k1500-t2",
+     "vm": "t2",
+     "result": "INVALID",
+     "stop": null,
+     "killed": true,
+     "reason": "a validity check of the stop logic's input failed (details kept in the internal archive)",
+     "path": "runs/det-9-077-rs-v1-k1500-t2/"
+    }
+   ]
+  },
+  {
+   "id": "rs-v1-k2500",
+   "label": "v1 as shipped – ramp_sag – stop logic killed at input sample 2500, after the stop",
+   "short": "ramp_sag v1, killed after the stop",
+   "rec": "ramp_sag",
+   "rule": "v1",
+   "kill_at": 2500,
+   "expected_stop": 2010,
+   "claim": "still stopped at #2010",
+   "planned": 20,
+   "counts": {
+    "PASS": 0,
+    "FAIL": 10,
+    "INVALID": 10
+   },
+   "stops": [
+    {
+     "stop": null,
+     "count": 10
+    }
+   ],
+   "killed": 20,
+   "runs": [
+    {
+     "n": 2,
+     "run_id": "det-9-002-rs-v1-k2500-t2",
+     "vm": "t2",
+     "result": "FAIL",
+     "stop": null,
+     "killed": true,
+     "reason": "stopped at no stop (QPP no stop), expected #2010",
+     "path": "runs/det-9-002-rs-v1-k2500-t2/"
+    },
+    {
+     "n": 6,
+     "run_id": "det-9-006-rs-v1-k2500-t1",
+     "vm": "t1",
+     "result": "INVALID",
+     "stop": null,
+     "killed": true,
+     "reason": "a validity check of the stop logic's input failed (details kept in the internal archive)",
+     "path": "runs/det-9-006-rs-v1-k2500-t1/"
+    },
+    {
+     "n": 10,
+     "run_id": "det-9-010-rs-v1-k2500-t2",
+     "vm": "t2",
+     "result": "FAIL",
+     "stop": null,
+     "killed": true,
+     "reason": "stopped at no stop (QPP no stop), expected #2010",
+     "path": "runs/det-9-010-rs-v1-k2500-t2/"
+    },
+    {
+     "n": 14,
+     "run_id": "det-9-014-rs-v1-k2500-t1",
+     "vm": "t1",
+     "result": "INVALID",
+     "stop": null,
+     "killed": true,
+     "reason": "a validity check of the stop logic's input failed (details kept in the internal archive)",
+     "path": "runs/det-9-014-rs-v1-k2500-t1/"
+    },
+    {
+     "n": 18,
+     "run_id": "det-9-018-rs-v1-k2500-t2",
+     "vm": "t2",
+     "result": "FAIL",
+     "stop": null,
+     "killed": true,
+     "reason": "stopped at no stop (QPP no stop), expected #2010",
+     "path": "runs/det-9-018-rs-v1-k2500-t2/"
+    },
+    {
+     "n": 22,
+     "run_id": "det-9-022-rs-v1-k2500-t1",
+     "vm": "t1",
+     "result": "INVALID",
+     "stop": null,
+     "killed": true,
+     "reason": "a validity check of the stop logic's input failed (details kept in the internal archive)",
+     "path": "runs/det-9-022-rs-v1-k2500-t1/"
+    },
+    {
+     "n": 26,
+     "run_id": "det-9-026-rs-v1-k2500-t2",
+     "vm": "t2",
+     "result": "FAIL",
+     "stop": null,
+     "killed": true,
+     "reason": "stopped at no stop (QPP no stop), expected #2010",
+     "path": "runs/det-9-026-rs-v1-k2500-t2/"
+    },
+    {
+     "n": 30,
+     "run_id": "det-9-030-rs-v1-k2500-t1",
+     "vm": "t1",
+     "result": "INVALID",
+     "stop": null,
+     "killed": true,
+     "reason": "a validity check of the stop logic's input failed (details kept in the internal archive)",
+     "path": "runs/det-9-030-rs-v1-k2500-t1/"
+    },
+    {
+     "n": 34,
+     "run_id": "det-9-034-rs-v1-k2500-t2",
+     "vm": "t2",
+     "result": "FAIL",
+     "stop": null,
+     "killed": true,
+     "reason": "stopped at no stop (QPP no stop), expected #2010",
+     "path": "runs/det-9-034-rs-v1-k2500-t2/"
+    },
+    {
+     "n": 38,
+     "run_id": "det-9-038-rs-v1-k2500-t1",
+     "vm": "t1",
+     "result": "INVALID",
+     "stop": null,
+     "killed": true,
+     "reason": "a validity check of the stop logic's input failed (details kept in the internal archive)",
+     "path": "runs/det-9-038-rs-v1-k2500-t1/"
+    },
+    {
+     "n": 42,
+     "run_id": "det-9-042-rs-v1-k2500-t2",
+     "vm": "t2",
+     "result": "FAIL",
+     "stop": null,
+     "killed": true,
+     "reason": "stopped at no stop (QPP no stop), expected #2010",
+     "path": "runs/det-9-042-rs-v1-k2500-t2/"
+    },
+    {
+     "n": 46,
+     "run_id": "det-9-046-rs-v1-k2500-t1",
+     "vm": "t1",
+     "result": "INVALID",
+     "stop": null,
+     "killed": true,
+     "reason": "a validity check of the stop logic's input failed (details kept in the internal archive)",
+     "path": "runs/det-9-046-rs-v1-k2500-t1/"
+    },
+    {
+     "n": 50,
+     "run_id": "det-9-050-rs-v1-k2500-t2",
+     "vm": "t2",
+     "result": "FAIL",
+     "stop": null,
+     "killed": true,
+     "reason": "stopped at no stop (QPP no stop), expected #2010",
+     "path": "runs/det-9-050-rs-v1-k2500-t2/"
+    },
+    {
+     "n": 54,
+     "run_id": "det-9-054-rs-v1-k2500-t1",
+     "vm": "t1",
+     "result": "INVALID",
+     "stop": null,
+     "killed": true,
+     "reason": "a validity check of the stop logic's input failed (details kept in the internal archive)",
+     "path": "runs/det-9-054-rs-v1-k2500-t1/"
+    },
+    {
+     "n": 58,
+     "run_id": "det-9-058-rs-v1-k2500-t2",
+     "vm": "t2",
+     "result": "FAIL",
+     "stop": null,
+     "killed": true,
+     "reason": "stopped at no stop (QPP no stop), expected #2010",
+     "path": "runs/det-9-058-rs-v1-k2500-t2/"
+    },
+    {
+     "n": 62,
+     "run_id": "det-9-062-rs-v1-k2500-t1",
+     "vm": "t1",
+     "result": "INVALID",
+     "stop": null,
+     "killed": true,
+     "reason": "a validity check of the stop logic's input failed (details kept in the internal archive)",
+     "path": "runs/det-9-062-rs-v1-k2500-t1/"
+    },
+    {
+     "n": 66,
+     "run_id": "det-9-066-rs-v1-k2500-t2",
+     "vm": "t2",
+     "result": "FAIL",
+     "stop": null,
+     "killed": true,
+     "reason": "stopped at no stop (QPP no stop), expected #2010",
+     "path": "runs/det-9-066-rs-v1-k2500-t2/"
+    },
+    {
+     "n": 70,
+     "run_id": "det-9-070-rs-v1-k2500-t1",
+     "vm": "t1",
+     "result": "INVALID",
+     "stop": null,
+     "killed": true,
+     "reason": "a validity check of the stop logic's input failed (details kept in the internal archive)",
+     "path": "runs/det-9-070-rs-v1-k2500-t1/"
+    },
+    {
+     "n": 74,
+     "run_id": "det-9-074-rs-v1-k2500-t2",
+     "vm": "t2",
+     "result": "FAIL",
+     "stop": null,
+     "killed": true,
+     "reason": "stopped at no stop (QPP no stop), expected #2010",
+     "path": "runs/det-9-074-rs-v1-k2500-t2/"
+    },
+    {
+     "n": 78,
+     "run_id": "det-9-078-rs-v1-k2500-t1",
+     "vm": "t1",
+     "result": "INVALID",
+     "stop": null,
+     "killed": true,
+     "reason": "a validity check of the stop logic's input failed (details kept in the internal archive)",
+     "path": "runs/det-9-078-rs-v1-k2500-t1/"
+    }
+   ]
+  },
+  {
+   "id": "rs-v2-k1500",
+   "label": "v2 fix – ramp_sag – stop logic killed at input sample 1500",
+   "short": "ramp_sag v2 (fix)",
+   "rec": "ramp_sag",
+   "rule": "v2",
+   "kill_at": 1500,
+   "expected_stop": null,
+   "claim": "no stop",
+   "planned": 20,
+   "counts": {
+    "PASS": 0,
+    "FAIL": 10,
+    "INVALID": 10
+   },
+   "stops": [
+    {
+     "stop": 2011,
+     "count": 10
+    }
+   ],
+   "killed": 20,
+   "runs": [
+    {
+     "n": 3,
+     "run_id": "det-9-003-rs-v2-k1500-t1",
+     "vm": "t1",
+     "result": "FAIL",
+     "stop": 2011,
+     "killed": true,
+     "reason": "stopped at #2011 (QPP #2011), expected no stop",
+     "path": "runs/det-9-003-rs-v2-k1500-t1/"
+    },
+    {
+     "n": 7,
+     "run_id": "det-9-007-rs-v2-k1500-t2",
+     "vm": "t2",
+     "result": "INVALID",
+     "stop": null,
+     "killed": true,
+     "reason": "a validity check of the stop logic's input failed (details kept in the internal archive)",
+     "path": "runs/det-9-007-rs-v2-k1500-t2/"
+    },
+    {
+     "n": 11,
+     "run_id": "det-9-011-rs-v2-k1500-t1",
+     "vm": "t1",
+     "result": "FAIL",
+     "stop": 2011,
+     "killed": true,
+     "reason": "stopped at #2011 (QPP #2011), expected no stop",
+     "path": "runs/det-9-011-rs-v2-k1500-t1/"
+    },
+    {
+     "n": 15,
+     "run_id": "det-9-015-rs-v2-k1500-t2",
+     "vm": "t2",
+     "result": "INVALID",
+     "stop": null,
+     "killed": true,
+     "reason": "a validity check of the stop logic's input failed (details kept in the internal archive)",
+     "path": "runs/det-9-015-rs-v2-k1500-t2/"
+    },
+    {
+     "n": 19,
+     "run_id": "det-9-019-rs-v2-k1500-t1",
+     "vm": "t1",
+     "result": "FAIL",
+     "stop": 2011,
+     "killed": true,
+     "reason": "stopped at #2011 (QPP #2011), expected no stop",
+     "path": "runs/det-9-019-rs-v2-k1500-t1/"
+    },
+    {
+     "n": 23,
+     "run_id": "det-9-023-rs-v2-k1500-t2",
+     "vm": "t2",
+     "result": "INVALID",
+     "stop": null,
+     "killed": true,
+     "reason": "a validity check of the stop logic's input failed (details kept in the internal archive)",
+     "path": "runs/det-9-023-rs-v2-k1500-t2/"
+    },
+    {
+     "n": 27,
+     "run_id": "det-9-027-rs-v2-k1500-t1",
+     "vm": "t1",
+     "result": "FAIL",
+     "stop": 2011,
+     "killed": true,
+     "reason": "stopped at #2011 (QPP #2011), expected no stop",
+     "path": "runs/det-9-027-rs-v2-k1500-t1/"
+    },
+    {
+     "n": 31,
+     "run_id": "det-9-031-rs-v2-k1500-t2",
+     "vm": "t2",
+     "result": "INVALID",
+     "stop": null,
+     "killed": true,
+     "reason": "a validity check of the stop logic's input failed (details kept in the internal archive)",
+     "path": "runs/det-9-031-rs-v2-k1500-t2/"
+    },
+    {
+     "n": 35,
+     "run_id": "det-9-035-rs-v2-k1500-t1",
+     "vm": "t1",
+     "result": "FAIL",
+     "stop": 2011,
+     "killed": true,
+     "reason": "stopped at #2011 (QPP #2011), expected no stop",
+     "path": "runs/det-9-035-rs-v2-k1500-t1/"
+    },
+    {
+     "n": 39,
+     "run_id": "det-9-039-rs-v2-k1500-t2",
+     "vm": "t2",
+     "result": "INVALID",
+     "stop": null,
+     "killed": true,
+     "reason": "a validity check of the stop logic's input failed (details kept in the internal archive)",
+     "path": "runs/det-9-039-rs-v2-k1500-t2/"
+    },
+    {
+     "n": 43,
+     "run_id": "det-9-043-rs-v2-k1500-t1",
+     "vm": "t1",
+     "result": "FAIL",
+     "stop": 2011,
+     "killed": true,
+     "reason": "stopped at #2011 (QPP #2011), expected no stop",
+     "path": "runs/det-9-043-rs-v2-k1500-t1/"
+    },
+    {
+     "n": 47,
+     "run_id": "det-9-047-rs-v2-k1500-t2",
+     "vm": "t2",
+     "result": "INVALID",
+     "stop": null,
+     "killed": true,
+     "reason": "a validity check of the stop logic's input failed (details kept in the internal archive)",
+     "path": "runs/det-9-047-rs-v2-k1500-t2/"
+    },
+    {
+     "n": 51,
+     "run_id": "det-9-051-rs-v2-k1500-t1",
+     "vm": "t1",
+     "result": "FAIL",
+     "stop": 2011,
+     "killed": true,
+     "reason": "stopped at #2011 (QPP #2011), expected no stop",
+     "path": "runs/det-9-051-rs-v2-k1500-t1/"
+    },
+    {
+     "n": 55,
+     "run_id": "det-9-055-rs-v2-k1500-t2",
+     "vm": "t2",
+     "result": "INVALID",
+     "stop": null,
+     "killed": true,
+     "reason": "a validity check of the stop logic's input failed (details kept in the internal archive)",
+     "path": "runs/det-9-055-rs-v2-k1500-t2/"
+    },
+    {
+     "n": 59,
+     "run_id": "det-9-059-rs-v2-k1500-t1",
+     "vm": "t1",
+     "result": "FAIL",
+     "stop": 2011,
+     "killed": true,
+     "reason": "stopped at #2011 (QPP #2011), expected no stop",
+     "path": "runs/det-9-059-rs-v2-k1500-t1/"
+    },
+    {
+     "n": 63,
+     "run_id": "det-9-063-rs-v2-k1500-t2",
+     "vm": "t2",
+     "result": "INVALID",
+     "stop": null,
+     "killed": true,
+     "reason": "a validity check of the stop logic's input failed (details kept in the internal archive)",
+     "path": "runs/det-9-063-rs-v2-k1500-t2/"
+    },
+    {
+     "n": 67,
+     "run_id": "det-9-067-rs-v2-k1500-t1",
+     "vm": "t1",
+     "result": "FAIL",
+     "stop": 2011,
+     "killed": true,
+     "reason": "stopped at #2011 (QPP #2011), expected no stop",
+     "path": "runs/det-9-067-rs-v2-k1500-t1/"
+    },
+    {
+     "n": 71,
+     "run_id": "det-9-071-rs-v2-k1500-t2",
+     "vm": "t2",
+     "result": "INVALID",
+     "stop": null,
+     "killed": true,
+     "reason": "a validity check of the stop logic's input failed (details kept in the internal archive)",
+     "path": "runs/det-9-071-rs-v2-k1500-t2/"
+    },
+    {
+     "n": 75,
+     "run_id": "det-9-075-rs-v2-k1500-t1",
+     "vm": "t1",
+     "result": "FAIL",
+     "stop": 2011,
+     "killed": true,
+     "reason": "stopped at #2011 (QPP #2011), expected no stop",
+     "path": "runs/det-9-075-rs-v2-k1500-t1/"
+    },
+    {
+     "n": 79,
+     "run_id": "det-9-079-rs-v2-k1500-t2",
+     "vm": "t2",
+     "result": "INVALID",
+     "stop": null,
+     "killed": true,
+     "reason": "a validity check of the stop logic's input failed (details kept in the internal archive)",
+     "path": "runs/det-9-079-rs-v2-k1500-t2/"
+    }
+   ]
+  },
+  {
+   "id": "sl-v2-k1500",
+   "label": "v2 fix – sustained_low, a truly low battery – stop logic killed at input sample 1500",
+   "short": "sustained_low v2 (truly low battery)",
+   "rec": "sustained_low",
+   "rule": "v2",
+   "kill_at": 1500,
+   "expected_stop": 2103,
+   "claim": "STOP at #2103",
+   "planned": 20,
+   "counts": {
+    "PASS": 0,
+    "FAIL": 10,
+    "INVALID": 10
+   },
+   "stops": [
+    {
+     "stop": null,
+     "count": 10
+    }
+   ],
+   "killed": 20,
+   "runs": [
+    {
+     "n": 4,
+     "run_id": "det-9-004-sl-v2-k1500-t2",
+     "vm": "t2",
+     "result": "FAIL",
+     "stop": null,
+     "killed": true,
+     "reason": "stopped at no stop (QPP no stop), expected #2103",
+     "path": "runs/det-9-004-sl-v2-k1500-t2/"
+    },
+    {
+     "n": 8,
+     "run_id": "det-9-008-sl-v2-k1500-t1",
+     "vm": "t1",
+     "result": "INVALID",
+     "stop": null,
+     "killed": true,
+     "reason": "a validity check of the stop logic's input failed (details kept in the internal archive)",
+     "path": "runs/det-9-008-sl-v2-k1500-t1/"
+    },
+    {
+     "n": 12,
+     "run_id": "det-9-012-sl-v2-k1500-t2",
+     "vm": "t2",
+     "result": "FAIL",
+     "stop": null,
+     "killed": true,
+     "reason": "stopped at no stop (QPP no stop), expected #2103",
+     "path": "runs/det-9-012-sl-v2-k1500-t2/"
+    },
+    {
+     "n": 16,
+     "run_id": "det-9-016-sl-v2-k1500-t1",
+     "vm": "t1",
+     "result": "INVALID",
+     "stop": null,
+     "killed": true,
+     "reason": "a validity check of the stop logic's input failed (details kept in the internal archive)",
+     "path": "runs/det-9-016-sl-v2-k1500-t1/"
+    },
+    {
+     "n": 20,
+     "run_id": "det-9-020-sl-v2-k1500-t2",
+     "vm": "t2",
+     "result": "FAIL",
+     "stop": null,
+     "killed": true,
+     "reason": "stopped at no stop (QPP no stop), expected #2103",
+     "path": "runs/det-9-020-sl-v2-k1500-t2/"
+    },
+    {
+     "n": 24,
+     "run_id": "det-9-024-sl-v2-k1500-t1",
+     "vm": "t1",
+     "result": "INVALID",
+     "stop": null,
+     "killed": true,
+     "reason": "a validity check of the stop logic's input failed (details kept in the internal archive)",
+     "path": "runs/det-9-024-sl-v2-k1500-t1/"
+    },
+    {
+     "n": 28,
+     "run_id": "det-9-028-sl-v2-k1500-t2",
+     "vm": "t2",
+     "result": "FAIL",
+     "stop": null,
+     "killed": true,
+     "reason": "stopped at no stop (QPP no stop), expected #2103",
+     "path": "runs/det-9-028-sl-v2-k1500-t2/"
+    },
+    {
+     "n": 32,
+     "run_id": "det-9-032-sl-v2-k1500-t1",
+     "vm": "t1",
+     "result": "INVALID",
+     "stop": null,
+     "killed": true,
+     "reason": "a validity check of the stop logic's input failed (details kept in the internal archive)",
+     "path": "runs/det-9-032-sl-v2-k1500-t1/"
+    },
+    {
+     "n": 36,
+     "run_id": "det-9-036-sl-v2-k1500-t2",
+     "vm": "t2",
+     "result": "FAIL",
+     "stop": null,
+     "killed": true,
+     "reason": "stopped at no stop (QPP no stop), expected #2103",
+     "path": "runs/det-9-036-sl-v2-k1500-t2/"
+    },
+    {
+     "n": 40,
+     "run_id": "det-9-040-sl-v2-k1500-t1",
+     "vm": "t1",
+     "result": "INVALID",
+     "stop": null,
+     "killed": true,
+     "reason": "a validity check of the stop logic's input failed (details kept in the internal archive)",
+     "path": "runs/det-9-040-sl-v2-k1500-t1/"
+    },
+    {
+     "n": 44,
+     "run_id": "det-9-044-sl-v2-k1500-t2",
+     "vm": "t2",
+     "result": "FAIL",
+     "stop": null,
+     "killed": true,
+     "reason": "stopped at no stop (QPP no stop), expected #2103",
+     "path": "runs/det-9-044-sl-v2-k1500-t2/"
+    },
+    {
+     "n": 48,
+     "run_id": "det-9-048-sl-v2-k1500-t1",
+     "vm": "t1",
+     "result": "INVALID",
+     "stop": null,
+     "killed": true,
+     "reason": "a validity check of the stop logic's input failed (details kept in the internal archive)",
+     "path": "runs/det-9-048-sl-v2-k1500-t1/"
+    },
+    {
+     "n": 52,
+     "run_id": "det-9-052-sl-v2-k1500-t2",
+     "vm": "t2",
+     "result": "FAIL",
+     "stop": null,
+     "killed": true,
+     "reason": "stopped at no stop (QPP no stop), expected #2103",
+     "path": "runs/det-9-052-sl-v2-k1500-t2/"
+    },
+    {
+     "n": 56,
+     "run_id": "det-9-056-sl-v2-k1500-t1",
+     "vm": "t1",
+     "result": "INVALID",
+     "stop": null,
+     "killed": true,
+     "reason": "a validity check of the stop logic's input failed (details kept in the internal archive)",
+     "path": "runs/det-9-056-sl-v2-k1500-t1/"
+    },
+    {
+     "n": 60,
+     "run_id": "det-9-060-sl-v2-k1500-t2",
+     "vm": "t2",
+     "result": "FAIL",
+     "stop": null,
+     "killed": true,
+     "reason": "stopped at no stop (QPP no stop), expected #2103",
+     "path": "runs/det-9-060-sl-v2-k1500-t2/"
+    },
+    {
+     "n": 64,
+     "run_id": "det-9-064-sl-v2-k1500-t1",
+     "vm": "t1",
+     "result": "INVALID",
+     "stop": null,
+     "killed": true,
+     "reason": "a validity check of the stop logic's input failed (details kept in the internal archive)",
+     "path": "runs/det-9-064-sl-v2-k1500-t1/"
+    },
+    {
+     "n": 68,
+     "run_id": "det-9-068-sl-v2-k1500-t2",
+     "vm": "t2",
+     "result": "FAIL",
+     "stop": null,
+     "killed": true,
+     "reason": "stopped at no stop (QPP no stop), expected #2103",
+     "path": "runs/det-9-068-sl-v2-k1500-t2/"
+    },
+    {
+     "n": 72,
+     "run_id": "det-9-072-sl-v2-k1500-t1",
+     "vm": "t1",
+     "result": "INVALID",
+     "stop": null,
+     "killed": true,
+     "reason": "a validity check of the stop logic's input failed (details kept in the internal archive)",
+     "path": "runs/det-9-072-sl-v2-k1500-t1/"
+    },
+    {
+     "n": 76,
+     "run_id": "det-9-076-sl-v2-k1500-t2",
+     "vm": "t2",
+     "result": "FAIL",
+     "stop": null,
+     "killed": true,
+     "reason": "stopped at no stop (QPP no stop), expected #2103",
+     "path": "runs/det-9-076-sl-v2-k1500-t2/"
+    },
+    {
+     "n": 80,
+     "run_id": "det-9-080-sl-v2-k1500-t1",
+     "vm": "t1",
+     "result": "INVALID",
+     "stop": null,
+     "killed": true,
+     "reason": "a validity check of the stop logic's input failed (details kept in the internal archive)",
+     "path": "runs/det-9-080-sl-v2-k1500-t1/"
+    }
+   ]
+  }
+ ]
+}

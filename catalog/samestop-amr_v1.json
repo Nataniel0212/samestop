@@ -1,0 +1,487 @@
+{
+  "Robot": {
+    "type": "branch",
+    "description": "SameStop pallet AMR (demo). Inputs replayed from a recording; outputs written by QNX services.",
+    "children": {
+      "Replay": {
+        "type": "branch",
+        "description": "Replay",
+        "children": {
+          "SeqBegin": {
+            "type": "sensor",
+            "datatype": "uint32",
+            "description": "Frame index announced first in every frame (equals Replay.Seq once the frame is complete)",
+            "default": 0,
+            "owner": "replay"
+          },
+          "Seq": {
+            "type": "sensor",
+            "datatype": "uint32",
+            "description": "Frame index of the replayed recording (t = Seq * FramePeriodMs). Written last in every frame.",
+            "default": 0,
+            "owner": "replay"
+          },
+          "FramePeriodMs": {
+            "type": "sensor",
+            "datatype": "uint16",
+            "description": "Converter frame period",
+            "unit": "ms",
+            "min": 1,
+            "max": 1000,
+            "default": 20,
+            "owner": "replay"
+          },
+          "FrameCount": {
+            "type": "sensor",
+            "datatype": "uint32",
+            "description": "Number of frames after the prelude (last Replay.Seq of the session)",
+            "default": 0,
+            "owner": "replay"
+          },
+          "RecordingId": {
+            "type": "sensor",
+            "datatype": "string",
+            "description": "Recording file name + short sha256",
+            "default": "none",
+            "owner": "replay"
+          },
+          "Synthetic": {
+            "type": "sensor",
+            "datatype": "boolean",
+            "description": "True when the recording is marked synthetic in MCAP metadata",
+            "default": false,
+            "owner": "replay"
+          }
+        }
+      },
+      "Pose": {
+        "type": "branch",
+        "description": "Pose",
+        "children": {
+          "X": {
+            "type": "sensor",
+            "datatype": "float",
+            "description": "Recorded odometry x",
+            "unit": "m",
+            "min": -1000,
+            "max": 1000,
+            "default": 0.0,
+            "owner": "replay"
+          },
+          "Y": {
+            "type": "sensor",
+            "datatype": "float",
+            "description": "Recorded odometry y",
+            "unit": "m",
+            "min": -1000,
+            "max": 1000,
+            "default": 0.0,
+            "owner": "replay"
+          },
+          "Yaw": {
+            "type": "sensor",
+            "datatype": "float",
+            "description": "Recorded odometry heading",
+            "unit": "rad",
+            "min": -3.1416,
+            "max": 3.1416,
+            "default": 0.0,
+            "owner": "replay"
+          }
+        }
+      },
+      "Drive": {
+        "type": "branch",
+        "description": "Drive",
+        "children": {
+          "CmdSpeed": {
+            "type": "sensor",
+            "datatype": "float",
+            "description": "Navigation velocity command (forward +)",
+            "unit": "m/s",
+            "min": -2.0,
+            "max": 2.0,
+            "default": 0.0,
+            "owner": "replay"
+          },
+          "CmdYawRate": {
+            "type": "sensor",
+            "datatype": "float",
+            "description": "Navigation yaw-rate command",
+            "unit": "rad/s",
+            "min": -2.0,
+            "max": 2.0,
+            "default": 0.0,
+            "owner": "replay"
+          },
+          "Speed": {
+            "type": "sensor",
+            "datatype": "float",
+            "description": "Recorded measured forward speed",
+            "unit": "m/s",
+            "min": -2.0,
+            "max": 2.0,
+            "default": 0.0,
+            "owner": "replay"
+          },
+          "YawRate": {
+            "type": "sensor",
+            "datatype": "float",
+            "description": "Recorded measured yaw rate",
+            "unit": "rad/s",
+            "min": -3.0,
+            "max": 3.0,
+            "default": 0.0,
+            "owner": "replay"
+          },
+          "MotorCurrentLeft": {
+            "type": "sensor",
+            "datatype": "float",
+            "description": "Left traction motor current",
+            "unit": "A",
+            "min": 0,
+            "max": 400,
+            "default": 0.0,
+            "owner": "replay"
+          },
+          "MotorCurrentRight": {
+            "type": "sensor",
+            "datatype": "float",
+            "description": "Right traction motor current",
+            "unit": "A",
+            "min": 0,
+            "max": 400,
+            "default": 0.0,
+            "owner": "replay"
+          },
+          "SpeedLimit": {
+            "type": "sensor",
+            "datatype": "float",
+            "description": "Speed limit from speed limiter",
+            "unit": "m/s",
+            "min": 0,
+            "max": 2.0,
+            "default": 0.0,
+            "owner": "speed_limiter"
+          },
+          "TargetSpeed": {
+            "type": "sensor",
+            "datatype": "float",
+            "description": "Limited speed command to the drive model",
+            "unit": "m/s",
+            "min": -2.0,
+            "max": 2.0,
+            "default": 0.0,
+            "owner": "speed_limiter"
+          }
+        }
+      },
+      "Battery": {
+        "type": "branch",
+        "description": "Battery",
+        "children": {
+          "Voltage": {
+            "type": "sensor",
+            "datatype": "float",
+            "description": "Pack voltage",
+            "unit": "V",
+            "min": 30.0,
+            "max": 60.0,
+            "default": 48.0,
+            "owner": "replay"
+          },
+          "Current": {
+            "type": "sensor",
+            "datatype": "float",
+            "description": "Pack current; POSITIVE WHEN DISCHARGING (charger limit 60 A)",
+            "unit": "A",
+            "min": -60.0,
+            "max": 400.0,
+            "default": 0.0,
+            "owner": "replay"
+          },
+          "StateOfCharge": {
+            "type": "sensor",
+            "datatype": "float",
+            "description": "BMS state of charge 0-100",
+            "unit": "percent",
+            "min": 0,
+            "max": 100,
+            "default": 100.0,
+            "owner": "replay"
+          },
+          "Temperature": {
+            "type": "sensor",
+            "datatype": "float",
+            "description": "Pack temperature",
+            "unit": "celsius",
+            "min": -20,
+            "max": 80,
+            "default": 25.0,
+            "owner": "replay"
+          }
+        }
+      },
+      "Payload": {
+        "type": "branch",
+        "description": "Payload",
+        "children": {
+          "Mass": {
+            "type": "sensor",
+            "datatype": "float",
+            "description": "Load-cell payload estimate",
+            "unit": "kg",
+            "min": 0,
+            "max": 1500,
+            "default": 0.0,
+            "owner": "replay"
+          }
+        }
+      },
+      "Fork": {
+        "type": "branch",
+        "description": "Fork",
+        "children": {
+          "Height": {
+            "type": "sensor",
+            "datatype": "float",
+            "description": "Fork height",
+            "unit": "m",
+            "min": 0,
+            "max": 2.0,
+            "default": 0.0,
+            "owner": "replay"
+          },
+          "PalletDetected": {
+            "type": "sensor",
+            "datatype": "boolean",
+            "description": "Pallet detected on forks",
+            "default": false,
+            "owner": "replay"
+          },
+          "LiftCurrent": {
+            "type": "sensor",
+            "datatype": "float",
+            "description": "Lift motor current",
+            "unit": "A",
+            "min": 0,
+            "max": 300,
+            "default": 0.0,
+            "owner": "replay"
+          }
+        }
+      },
+      "Safety": {
+        "type": "branch",
+        "description": "Safety",
+        "children": {
+          "FieldSet": {
+            "type": "sensor",
+            "datatype": "uint8",
+            "description": "Active safety-scanner field set: 1 travel empty; 2 travel loaded; 3 docking/ramp",
+            "min": 1,
+            "max": 3,
+            "default": 1,
+            "owner": "replay"
+          },
+          "ProtectiveFieldViolated": {
+            "type": "sensor",
+            "datatype": "boolean",
+            "description": "Scanner protective field violated",
+            "default": false,
+            "owner": "replay"
+          },
+          "WarningFieldViolated": {
+            "type": "sensor",
+            "datatype": "boolean",
+            "description": "Scanner warning field violated",
+            "default": false,
+            "owner": "replay"
+          },
+          "EStopPressed": {
+            "type": "sensor",
+            "datatype": "boolean",
+            "description": "Emergency stop button",
+            "default": false,
+            "owner": "replay"
+          },
+          "ScannerState": {
+            "type": "sensor",
+            "datatype": "string",
+            "description": "Scanner health",
+            "allowed": [
+              "OK",
+              "CONTAMINATED",
+              "FAULT"
+            ],
+            "default": "OK",
+            "owner": "replay"
+          },
+          "StopActive": {
+            "type": "sensor",
+            "datatype": "boolean",
+            "description": "Protective stop latched by SameStop stop logic",
+            "default": false,
+            "owner": "stop_logic"
+          },
+          "StopReason": {
+            "type": "sensor",
+            "datatype": "string",
+            "description": "Why the stop latched",
+            "allowed": [
+              "NONE",
+              "BATTERY_CRITICAL",
+              "ESTOP",
+              "PROTECTIVE_FIELD"
+            ],
+            "default": "NONE",
+            "owner": "stop_logic"
+          },
+          "StopSeq": {
+            "type": "sensor",
+            "datatype": "uint32",
+            "description": "Replay.Seq of the input frame that caused the stop",
+            "default": 0,
+            "owner": "stop_logic"
+          },
+          "LowSinceSeq": {
+            "type": "sensor",
+            "datatype": "uint32",
+            "description": "Replay.Seq at which the current under-voltage window started (debounce state)",
+            "default": 0,
+            "owner": "stop_logic"
+          }
+        }
+      },
+      "Mission": {
+        "type": "branch",
+        "description": "Mission",
+        "children": {
+          "Phase": {
+            "type": "sensor",
+            "datatype": "string",
+            "description": "Mission executive phase",
+            "allowed": [
+              "IDLE",
+              "TRAVEL_EMPTY",
+              "PICK_APPROACH",
+              "PICK_LIFT",
+              "REVERSE_OUT",
+              "RAMP_CLIMB",
+              "TRAVEL_LOADED",
+              "DROP_APPROACH"
+            ],
+            "default": "IDLE",
+            "owner": "replay"
+          }
+        }
+      },
+      "Field": {
+        "type": "branch",
+        "description": "Field",
+        "children": {
+          "DriveFaultCode": {
+            "type": "sensor",
+            "datatype": "uint8",
+            "description": "Fault code the FIELD firmware reported in the recording (ground truth for 'reproduced')",
+            "default": 0,
+            "owner": "replay"
+          },
+          "BrakeEngaged": {
+            "type": "sensor",
+            "datatype": "boolean",
+            "description": "Brake state reported by the field firmware in the recording",
+            "default": false,
+            "owner": "replay"
+          }
+        }
+      },
+      "Model": {
+        "type": "branch",
+        "description": "Model",
+        "children": {
+          "Distance": {
+            "type": "sensor",
+            "datatype": "float",
+            "description": "Distance travelled by the QNX robot model",
+            "unit": "m",
+            "default": 0.0,
+            "owner": "drive_model"
+          },
+          "Speed": {
+            "type": "sensor",
+            "datatype": "float",
+            "description": "Speed of the QNX robot model",
+            "unit": "m/s",
+            "default": 0.0,
+            "owner": "drive_model"
+          },
+          "State": {
+            "type": "sensor",
+            "datatype": "string",
+            "description": "State of the QNX robot model",
+            "allowed": [
+              "IDLE",
+              "DRIVE",
+              "STOPPED",
+              "HOLD"
+            ],
+            "default": "IDLE",
+            "owner": "drive_model"
+          }
+        }
+      },
+      "Services": {
+        "type": "branch",
+        "description": "Services",
+        "children": {
+          "StopLogic": {
+            "type": "branch",
+            "description": "StopLogic",
+            "children": {
+              "Pid": {
+                "type": "sensor",
+                "datatype": "int32",
+                "description": "pid of the running stop-logic process",
+                "default": 0,
+                "owner": "stop_logic"
+              },
+              "Generation": {
+                "type": "sensor",
+                "datatype": "uint32",
+                "description": "Increments on every (re)start",
+                "default": 0,
+                "owner": "stop_logic"
+              },
+              "Variant": {
+                "type": "sensor",
+                "datatype": "string",
+                "description": "Which stop rule is running",
+                "allowed": [
+                  "unknown",
+                  "v1",
+                  "v2"
+                ],
+                "default": "unknown",
+                "owner": "stop_logic"
+              }
+            }
+          },
+          "Drive": {
+            "type": "branch",
+            "description": "Drive",
+            "children": {
+              "Pid": {
+                "type": "sensor",
+                "datatype": "int32",
+                "description": "pid of the running drive-model process",
+                "default": 0,
+                "owner": "drive_model"
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

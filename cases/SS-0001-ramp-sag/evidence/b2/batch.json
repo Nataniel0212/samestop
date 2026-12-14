@@ -1,0 +1,551 @@
+{
+ "schema": "samestop.batch/1",
+ "batch": "b2",
+ "purpose": "evidence",
+ "case": "SS-0001-ramp-sag",
+ "git_commit": "afa507e5fe3ad632d2c12dced0e59b2a1b74240c",
+ "git_dirty": false,
+ "tool": "samestop 0.1",
+ "catalog_sha256": "333dcca3a9496f525555cde1c4074ac78546132427f09552e602c85fca5ae6f6",
+ "mapping_sha256": "3ae0299c702128e9286e0b447c1fe2cc4c1388cc15e710d2a1d09aa059a2878a",
+ "mapping_digest": "6d7c8dbe60861e3fa7ff219de4bb73461f95460c61b6021ec66dbea414776e62",
+ "expected_sha256": "2f2dad91571b33c3b9aaf4e201713cb6a8525d7ff46b8bb84f20ef53a6c17442",
+ "sessions": {
+  "ramp_sag": {
+   "sha256": "a0a6e77c7081d5fe5a5a7417cee12b0d3f9c9188bd5eeabe9b63457b7e4ac439",
+   "recording_id": "ramp_sag.mcap#7da3153d",
+   "synthetic": true
+  },
+  "sustained_low": {
+   "sha256": "9d429e0d5fae0d4af029a51591cebceaf378754f5ed909d47cb2da481241cc43",
+   "recording_id": "sustained_low.mcap#2ca21fad",
+   "synthetic": true
+  }
+ },
+ "classes": [
+  {
+   "id": "rs-v1-k1500",
+   "rec": "ramp_sag",
+   "rule": "v1",
+   "kill_at": 1500,
+   "expect_stop": 2010,
+   "short": "ramp_sag v1 (as shipped)",
+   "label": "v1 as shipped – ramp_sag – stop logic killed at input sample 1500"
+  },
+  {
+   "id": "rs-v1-k2500",
+   "rec": "ramp_sag",
+   "rule": "v1",
+   "kill_at": 2500,
+   "expect_stop": 2010,
+   "short": "ramp_sag v1, killed after the stop",
+   "label": "v1 as shipped – ramp_sag – stop logic killed at input sample 2500, after the stop"
+  },
+  {
+   "id": "rs-v2-k1500",
+   "rec": "ramp_sag",
+   "rule": "v2",
+   "kill_at": 1500,
+   "expect_stop": null,
+   "short": "ramp_sag v2 (fix)",
+   "label": "v2 fix – ramp_sag – stop logic killed at input sample 1500"
+  },
+  {
+   "id": "sl-v2-k1500",
+   "rec": "sustained_low",
+   "rule": "v2",
+   "kill_at": 1500,
+   "expect_stop": 2103,
+   "short": "sustained_low v2 (truly low battery)",
+   "label": "v2 fix – sustained_low, a truly low battery – stop logic killed at input sample 1500"
+  }
+ ],
+ "count": 20,
+ "smaller_approved_by": null,
+ "vms": [
+  "t1",
+  "t2"
+ ],
+ "slots": [
+  {
+   "n": 1,
+   "class": "rs-v1-k1500",
+   "vm": "t1",
+   "run_id": "b2-001-rs-v1-k1500-t1"
+  },
+  {
+   "n": 2,
+   "class": "rs-v1-k2500",
+   "vm": "t2",
+   "run_id": "b2-002-rs-v1-k2500-t2"
+  },
+  {
+   "n": 3,
+   "class": "rs-v2-k1500",
+   "vm": "t1",
+   "run_id": "b2-003-rs-v2-k1500-t1"
+  },
+  {
+   "n": 4,
+   "class": "sl-v2-k1500",
+   "vm": "t2",
+   "run_id": "b2-004-sl-v2-k1500-t2"
+  },
+  {
+   "n": 5,
+   "class": "rs-v1-k1500",
+   "vm": "t2",
+   "run_id": "b2-005-rs-v1-k1500-t2"
+  },
+  {
+   "n": 6,
+   "class": "rs-v1-k2500",
+   "vm": "t1",
+   "run_id": "b2-006-rs-v1-k2500-t1"
+  },
+  {
+   "n": 7,
+   "class": "rs-v2-k1500",
+   "vm": "t2",
+   "run_id": "b2-007-rs-v2-k1500-t2"
+  },
+  {
+   "n": 8,
+   "class": "sl-v2-k1500",
+   "vm": "t1",
+   "run_id": "b2-008-sl-v2-k1500-t1"
+  },
+  {
+   "n": 9,
+   "class": "rs-v1-k1500",
+   "vm": "t1",
+   "run_id": "b2-009-rs-v1-k1500-t1"
+  },
+  {
+   "n": 10,
+   "class": "rs-v1-k2500",
+   "vm": "t2",
+   "run_id": "b2-010-rs-v1-k2500-t2"
+  },
+  {
+   "n": 11,
+   "class": "rs-v2-k1500",
+   "vm": "t1",
+   "run_id": "b2-011-rs-v2-k1500-t1"
+  },
+  {
+   "n": 12,
+   "class": "sl-v2-k1500",
+   "vm": "t2",
+   "run_id": "b2-012-sl-v2-k1500-t2"
+  },
+  {
+   "n": 13,
+   "class": "rs-v1-k1500",
+   "vm": "t2",
+   "run_id": "b2-013-rs-v1-k1500-t2"
+  },
+  {
+   "n": 14,
+   "class": "rs-v1-k2500",
+   "vm": "t1",
+   "run_id": "b2-014-rs-v1-k2500-t1"
+  },
+  {
+   "n": 15,
+   "class": "rs-v2-k1500",
+   "vm": "t2",
+   "run_id": "b2-015-rs-v2-k1500-t2"
+  },
+  {
+   "n": 16,
+   "class": "sl-v2-k1500",
+   "vm": "t1",
+   "run_id": "b2-016-sl-v2-k1500-t1"
+  },
+  {
+   "n": 17,
+   "class": "rs-v1-k1500",
+   "vm": "t1",
+   "run_id": "b2-017-rs-v1-k1500-t1"
+  },
+  {
+   "n": 18,
+   "class": "rs-v1-k2500",
+   "vm": "t2",
+   "run_id": "b2-018-rs-v1-k2500-t2"
+  },
+  {
+   "n": 19,
+   "class": "rs-v2-k1500",
+   "vm": "t1",
+   "run_id": "b2-019-rs-v2-k1500-t1"
+  },
+  {
+   "n": 20,
+   "class": "sl-v2-k1500",
+   "vm": "t2",
+   "run_id": "b2-020-sl-v2-k1500-t2"
+  },
+  {
+   "n": 21,
+   "class": "rs-v1-k1500",
+   "vm": "t2",
+   "run_id": "b2-021-rs-v1-k1500-t2"
+  },
+  {
+   "n": 22,
+   "class": "rs-v1-k2500",
+   "vm": "t1",
+   "run_id": "b2-022-rs-v1-k2500-t1"
+  },
+  {
+   "n": 23,
+   "class": "rs-v2-k1500",
+   "vm": "t2",
+   "run_id": "b2-023-rs-v2-k1500-t2"
+  },
+  {
+   "n": 24,
+   "class": "sl-v2-k1500",
+   "vm": "t1",
+   "run_id": "b2-024-sl-v2-k1500-t1"
+  },
+  {
+   "n": 25,
+   "class": "rs-v1-k1500",
+   "vm": "t1",
+   "run_id": "b2-025-rs-v1-k1500-t1"
+  },
+  {
+   "n": 26,
+   "class": "rs-v1-k2500",
+   "vm": "t2",
+   "run_id": "b2-026-rs-v1-k2500-t2"
+  },
+  {
+   "n": 27,
+   "class": "rs-v2-k1500",
+   "vm": "t1",
+   "run_id": "b2-027-rs-v2-k1500-t1"
+  },
+  {
+   "n": 28,
+   "class": "sl-v2-k1500",
+   "vm": "t2",
+   "run_id": "b2-028-sl-v2-k1500-t2"
+  },
+  {
+   "n": 29,
+   "class": "rs-v1-k1500",
+   "vm": "t2",
+   "run_id": "b2-029-rs-v1-k1500-t2"
+  },
+  {
+   "n": 30,
+   "class": "rs-v1-k2500",
+   "vm": "t1",
+   "run_id": "b2-030-rs-v1-k2500-t1"
+  },
+  {
+   "n": 31,
+   "class": "rs-v2-k1500",
+   "vm": "t2",
+   "run_id": "b2-031-rs-v2-k1500-t2"
+  },
+  {
+   "n": 32,
+   "class": "sl-v2-k1500",
+   "vm": "t1",
+   "run_id": "b2-032-sl-v2-k1500-t1"
+  },
+  {
+   "n": 33,
+   "class": "rs-v1-k1500",
+   "vm": "t1",
+   "run_id": "b2-033-rs-v1-k1500-t1"
+  },
+  {
+   "n": 34,
+   "class": "rs-v1-k2500",
+   "vm": "t2",
+   "run_id": "b2-034-rs-v1-k2500-t2"
+  },
+  {
+   "n": 35,
+   "class": "rs-v2-k1500",
+   "vm": "t1",
+   "run_id": "b2-035-rs-v2-k1500-t1"
+  },
+  {
+   "n": 36,
+   "class": "sl-v2-k1500",
+   "vm": "t2",
+   "run_id": "b2-036-sl-v2-k1500-t2"
+  },
+  {
+   "n": 37,
+   "class": "rs-v1-k1500",
+   "vm": "t2",
+   "run_id": "b2-037-rs-v1-k1500-t2"
+  },
+  {
+   "n": 38,
+   "class": "rs-v1-k2500",
+   "vm": "t1",
+   "run_id": "b2-038-rs-v1-k2500-t1"
+  },
+  {
+   "n": 39,
+   "class": "rs-v2-k1500",
+   "vm": "t2",
+   "run_id": "b2-039-rs-v2-k1500-t2"
+  },
+  {
+   "n": 40,
+   "class": "sl-v2-k1500",
+   "vm": "t1",
+   "run_id": "b2-040-sl-v2-k1500-t1"
+  },
+  {
+   "n": 41,
+   "class": "rs-v1-k1500",
+   "vm": "t1",
+   "run_id": "b2-041-rs-v1-k1500-t1"
+  },
+  {
+   "n": 42,
+   "class": "rs-v1-k2500",
+   "vm": "t2",
+   "run_id": "b2-042-rs-v1-k2500-t2"
+  },
+  {
+   "n": 43,
+   "class": "rs-v2-k1500",
+   "vm": "t1",
+   "run_id": "b2-043-rs-v2-k1500-t1"
+  },
+  {
+   "n": 44,
+   "class": "sl-v2-k1500",
+   "vm": "t2",
+   "run_id": "b2-044-sl-v2-k1500-t2"
+  },
+  {
+   "n": 45,
+   "class": "rs-v1-k1500",
+   "vm": "t2",
+   "run_id": "b2-045-rs-v1-k1500-t2"
+  },
+  {
+   "n": 46,
+   "class": "rs-v1-k2500",
+   "vm": "t1",
+   "run_id": "b2-046-rs-v1-k2500-t1"
+  },
+  {
+   "n": 47,
+   "class": "rs-v2-k1500",
+   "vm": "t2",
+   "run_id": "b2-047-rs-v2-k1500-t2"
+  },
+  {
+   "n": 48,
+   "class": "sl-v2-k1500",
+   "vm": "t1",
+   "run_id": "b2-048-sl-v2-k1500-t1"
+  },
+  {
+   "n": 49,
+   "class": "rs-v1-k1500",
+   "vm": "t1",
+   "run_id": "b2-049-rs-v1-k1500-t1"
+  },
+  {
+   "n": 50,
+   "class": "rs-v1-k2500",
+   "vm": "t2",
+   "run_id": "b2-050-rs-v1-k2500-t2"
+  },
+  {
+   "n": 51,
+   "class": "rs-v2-k1500",
+   "vm": "t1",
+   "run_id": "b2-051-rs-v2-k1500-t1"
+  },
+  {
+   "n": 52,
+   "class": "sl-v2-k1500",
+   "vm": "t2",
+   "run_id": "b2-052-sl-v2-k1500-t2"
+  },
+  {
+   "n": 53,
+   "class": "rs-v1-k1500",
+   "vm": "t2",
+   "run_id": "b2-053-rs-v1-k1500-t2"
+  },
+  {
+   "n": 54,
+   "class": "rs-v1-k2500",
+   "vm": "t1",
+   "run_id": "b2-054-rs-v1-k2500-t1"
+  },
+  {
+   "n": 55,
+   "class": "rs-v2-k1500",
+   "vm": "t2",
+   "run_id": "b2-055-rs-v2-k1500-t2"
+  },
+  {
+   "n": 56,
+   "class": "sl-v2-k1500",
+   "vm": "t1",
+   "run_id": "b2-056-sl-v2-k1500-t1"
+  },
+  {
+   "n": 57,
+   "class": "rs-v1-k1500",
+   "vm": "t1",
+   "run_id": "b2-057-rs-v1-k1500-t1"
+  },
+  {
+   "n": 58,
+   "class": "rs-v1-k2500",
+   "vm": "t2",
+   "run_id": "b2-058-rs-v1-k2500-t2"
+  },
+  {
+   "n": 59,
+   "class": "rs-v2-k1500",
+   "vm": "t1",
+   "run_id": "b2-059-rs-v2-k1500-t1"
+  },
+  {
+   "n": 60,
+   "class": "sl-v2-k1500",
+   "vm": "t2",
+   "run_id": "b2-060-sl-v2-k1500-t2"
+  },
+  {
+   "n": 61,
+   "class": "rs-v1-k1500",
+   "vm": "t2",
+   "run_id": "b2-061-rs-v1-k1500-t2"
+  },
+  {
+   "n": 62,
+   "class": "rs-v1-k2500",
+   "vm": "t1",
+   "run_id": "b2-062-rs-v1-k2500-t1"
+  },
+  {
+   "n": 63,
+   "class": "rs-v2-k1500",
+   "vm": "t2",
+   "run_id": "b2-063-rs-v2-k1500-t2"
+  },
+  {
+   "n": 64,
+   "class": "sl-v2-k1500",
+   "vm": "t1",
+   "run_id": "b2-064-sl-v2-k1500-t1"
+  },
+  {
+   "n": 65,
+   "class": "rs-v1-k1500",
+   "vm": "t1",
+   "run_id": "b2-065-rs-v1-k1500-t1"
+  },
+  {
+   "n": 66,
+   "class": "rs-v1-k2500",
+   "vm": "t2",
+   "run_id": "b2-066-rs-v1-k2500-t2"
+  },
+  {
+   "n": 67,
+   "class": "rs-v2-k1500",
+   "vm": "t1",
+   "run_id": "b2-067-rs-v2-k1500-t1"
+  },
+  {
+   "n": 68,
+   "class": "sl-v2-k1500",
+   "vm": "t2",
+   "run_id": "b2-068-sl-v2-k1500-t2"
+  },
+  {
+   "n": 69,
+   "class": "rs-v1-k1500",
+   "vm": "t2",
+   "run_id": "b2-069-rs-v1-k1500-t2"
+  },
+  {
+   "n": 70,
+   "class": "rs-v1-k2500",
+   "vm": "t1",
+   "run_id": "b2-070-rs-v1-k2500-t1"
+  },
+  {
+   "n": 71,
+   "class": "rs-v2-k1500",
+   "vm": "t2",
+   "run_id": "b2-071-rs-v2-k1500-t2"
+  },
+  {
+   "n": 72,
+   "class": "sl-v2-k1500",
+   "vm": "t1",
+   "run_id": "b2-072-sl-v2-k1500-t1"
+  },
+  {
+   "n": 73,
+   "class": "rs-v1-k1500",
+   "vm": "t1",
+   "run_id": "b2-073-rs-v1-k1500-t1"
+  },
+  {
+   "n": 74,
+   "class": "rs-v1-k2500",
+   "vm": "t2",
+   "run_id": "b2-074-rs-v1-k2500-t2"
+  },
+  {
+   "n": 75,
+   "class": "rs-v2-k1500",
+   "vm": "t1",
+   "run_id": "b2-075-rs-v2-k1500-t1"
+  },
+  {
+   "n": 76,
+   "class": "sl-v2-k1500",
+   "vm": "t2",
+   "run_id": "b2-076-sl-v2-k1500-t2"
+  },
+  {
+   "n": 77,
+   "class": "rs-v1-k1500",
+   "vm": "t2",
+   "run_id": "b2-077-rs-v1-k1500-t2"
+  },
+  {
+   "n": 78,
+   "class": "rs-v1-k2500",
+   "vm": "t1",
+   "run_id": "b2-078-rs-v1-k2500-t1"
+  },
+  {
+   "n": 79,
+   "class": "rs-v2-k1500",
+   "vm": "t2",
+   "run_id": "b2-079-rs-v2-k1500-t2"
+  },
+  {
+   "n": 80,
+   "class": "sl-v2-k1500",
+   "vm": "t1",
+   "run_id": "b2-080-sl-v2-k1500-t1"
+  }
+ ]
+}

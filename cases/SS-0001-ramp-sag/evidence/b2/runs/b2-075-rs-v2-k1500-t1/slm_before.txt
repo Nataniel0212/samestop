@@ -1,0 +1,5 @@
+qpp        /tmp/samestop/bin/qpp                 ACTIVE    INITIALIZED  82866201
+connector  /tmp/samestop/bin/playback-connector  ACTIVE    INITIALIZED  82997271
+drive      /tmp/samestop/bin/samestop-drive      ACTIVE    INITIALIZED  83030042
+limiter    /tmp/samestop/bin/samestop-limiter    ACTIVE    INITIALIZED  83124251
+stoplogic  /tmp/samestop/bin/samestop-stoplogic  ACTIVE    INITIALIZED  83124252

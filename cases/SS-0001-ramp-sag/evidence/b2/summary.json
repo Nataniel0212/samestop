@@ -1,0 +1,944 @@
+{
+ "schema": "samestop.summary/1",
+ "case": "SS-0001-ramp-sag",
+ "case_id": "SS-0001",
+ "case_title": "Pallet robot stopped mid-aisle at 19% battery",
+ "batch": "b2",
+ "purpose": "evidence",
+ "synthetic": true,
+ "git_commit": "afa507e5fe3ad632d2c12dced0e59b2a1b74240c",
+ "git_dirty": false,
+ "tool": "samestop 0.1",
+ "catalog_sha256": "333dcca3a9496f525555cde1c4074ac78546132427f09552e602c85fca5ae6f6",
+ "mapping_sha256": "3ae0299c702128e9286e0b447c1fe2cc4c1388cc15e710d2a1d09aa059a2878a",
+ "mapping_digest": "6d7c8dbe60861e3fa7ff219de4bb73461f95460c61b6021ec66dbea414776e62",
+ "sessions": {
+  "ramp_sag": {
+   "sha256": "a0a6e77c7081d5fe5a5a7417cee12b0d3f9c9188bd5eeabe9b63457b7e4ac439",
+   "recording_id": "ramp_sag.mcap#7da3153d",
+   "synthetic": true
+  },
+  "sustained_low": {
+   "sha256": "9d429e0d5fae0d4af029a51591cebceaf378754f5ed909d47cb2da481241cc43",
+   "recording_id": "sustained_low.mcap#2ca21fad",
+   "synthetic": true
+  }
+ },
+ "vms": [
+  "t1",
+  "t2"
+ ],
+ "complete": true,
+ "totals": {
+  "planned": 80,
+  "runs": 80,
+  "pending": 0,
+  "PASS": 74,
+  "FAIL": 0,
+  "INVALID": 6,
+  "killed": 80
+ },
+ "headline": "ramp_sag v1 (as shipped): STOP at #2010 in 19/20 (1 INVALID) · ramp_sag v1, killed after the stop: still stopped at #2010 in 18/20 (2 INVALID) · ramp_sag v2 (fix): no stop in 17/20 (3 INVALID) · sustained_low v2 (truly low battery): STOP at #2103 in 20/20 · samestop-stoplogic killed mid-replay in 80/80 runs",
+ "classes": [
+  {
+   "id": "rs-v1-k1500",
+   "label": "v1 as shipped – ramp_sag – stop logic killed at input sample 1500",
+   "short": "ramp_sag v1 (as shipped)",
+   "rec": "ramp_sag",
+   "rule": "v1",
+   "kill_at": 1500,
+   "expected_stop": 2010,
+   "claim": "STOP at #2010",
+   "planned": 20,
+   "counts": {
+    "PASS": 19,
+    "FAIL": 0,
+    "INVALID": 1
+   },
+   "stops": [
+    {
+     "stop": 2010,
+     "count": 19
+    }
+   ],
+   "killed": 20,
+   "runs": [
+    {
+     "n": 1,
+     "run_id": "b2-001-rs-v1-k1500-t1",
+     "vm": "t1",
+     "result": "PASS",
+     "stop": 2010,
+     "killed": true,
+     "reason": "stopped at #2010, as expected",
+     "path": "runs/b2-001-rs-v1-k1500-t1/"
+    },
+    {
+     "n": 5,
+     "run_id": "b2-005-rs-v1-k1500-t2",
+     "vm": "t2",
+     "result": "PASS",
+     "stop": 2010,
+     "killed": true,
+     "reason": "stopped at #2010, as expected",
+     "path": "runs/b2-005-rs-v1-k1500-t2/"
+    },
+    {
+     "n": 9,
+     "run_id": "b2-009-rs-v1-k1500-t1",
+     "vm": "t1",
+     "result": "PASS",
+     "stop": 2010,
+     "killed": true,
+     "reason": "stopped at #2010, as expected",
+     "path": "runs/b2-009-rs-v1-k1500-t1/"
+    },
+    {
+     "n": 13,
+     "run_id": "b2-013-rs-v1-k1500-t2",
+     "vm": "t2",
+     "result": "PASS",
+     "stop": 2010,
+     "killed": true,
+     "reason": "stopped at #2010, as expected",
+     "path": "runs/b2-013-rs-v1-k1500-t2/"
+    },
+    {
+     "n": 17,
+     "run_id": "b2-017-rs-v1-k1500-t1",
+     "vm": "t1",
+     "result": "PASS",
+     "stop": 2010,
+     "killed": true,
+     "reason": "stopped at #2010, as expected",
+     "path": "runs/b2-017-rs-v1-k1500-t1/"
+    },
+    {
+     "n": 21,
+     "run_id": "b2-021-rs-v1-k1500-t2",
+     "vm": "t2",
+     "result": "PASS",
+     "stop": 2010,
+     "killed": true,
+     "reason": "stopped at #2010, as expected",
+     "path": "runs/b2-021-rs-v1-k1500-t2/"
+    },
+    {
+     "n": 25,
+     "run_id": "b2-025-rs-v1-k1500-t1",
+     "vm": "t1",
+     "result": "INVALID",
+     "stop": null,
+     "killed": true,
+     "reason": "a validity check of the stop logic's input failed (details kept in the internal archive)",
+     "path": "runs/b2-025-rs-v1-k1500-t1/"
+    },
+    {
+     "n": 29,
+     "run_id": "b2-029-rs-v1-k1500-t2",
+     "vm": "t2",
+     "result": "PASS",
+     "stop": 2010,
+     "killed": true,
+     "reason": "stopped at #2010, as expected",
+     "path": "runs/b2-029-rs-v1-k1500-t2/"
+    },
+    {
+     "n": 33,
+     "run_id": "b2-033-rs-v1-k1500-t1",
+     "vm": "t1",
+     "result": "PASS",
+     "stop": 2010,
+     "killed": true,
+     "reason": "stopped at #2010, as expected",
+     "path": "runs/b2-033-rs-v1-k1500-t1/"
+    },
+    {
+     "n": 37,
+     "run_id": "b2-037-rs-v1-k1500-t2",
+     "vm": "t2",
+     "result": "PASS",
+     "stop": 2010,
+     "killed": true,
+     "reason": "stopped at #2010, as expected",
+     "path": "runs/b2-037-rs-v1-k1500-t2/"
+    },
+    {
+     "n": 41,
+     "run_id": "b2-041-rs-v1-k1500-t1",
+     "vm": "t1",
+     "result": "PASS",
+     "stop": 2010,
+     "killed": true,
+     "reason": "stopped at #2010, as expected",
+     "path": "runs/b2-041-rs-v1-k1500-t1/"
+    },
+    {
+     "n": 45,
+     "run_id": "b2-045-rs-v1-k1500-t2",
+     "vm": "t2",
+     "result": "PASS",
+     "stop": 2010,
+     "killed": true,
+     "reason": "stopped at #2010, as expected",
+     "path": "runs/b2-045-rs-v1-k1500-t2/"
+    },
+    {
+     "n": 49,
+     "run_id": "b2-049-rs-v1-k1500-t1",
+     "vm": "t1",
+     "result": "PASS",
+     "stop": 2010,
+     "killed": true,
+     "reason": "stopped at #2010, as expected",
+     "path": "runs/b2-049-rs-v1-k1500-t1/"
+    },
+    {
+     "n": 53,
+     "run_id": "b2-053-rs-v1-k1500-t2",
+     "vm": "t2",
+     "result": "PASS",
+     "stop": 2010,
+     "killed": true,
+     "reason": "stopped at #2010, as expected",
+     "path": "runs/b2-053-rs-v1-k1500-t2/"
+    },
+    {
+     "n": 57,
+     "run_id": "b2-057-rs-v1-k1500-t1",
+     "vm": "t1",
+     "result": "PASS",
+     "stop": 2010,
+     "killed": true,
+     "reason": "stopped at #2010, as expected",
+     "path": "runs/b2-057-rs-v1-k1500-t1/"
+    },
+    {
+     "n": 61,
+     "run_id": "b2-061-rs-v1-k1500-t2",
+     "vm": "t2",
+     "result": "PASS",
+     "stop": 2010,
+     "killed": true,
+     "reason": "stopped at #2010, as expected",
+     "path": "runs/b2-061-rs-v1-k1500-t2/"
+    },
+    {
+     "n": 65,
+     "run_id": "b2-065-rs-v1-k1500-t1",
+     "vm": "t1",
+     "result": "PASS",
+     "stop": 2010,
+     "killed": true,
+     "reason": "stopped at #2010, as expected",
+     "path": "runs/b2-065-rs-v1-k1500-t1/"
+    },
+    {
+     "n": 69,
+     "run_id": "b2-069-rs-v1-k1500-t2",
+     "vm": "t2",
+     "result": "PASS",
+     "stop": 2010,
+     "killed": true,
+     "reason": "stopped at #2010, as expected",
+     "path": "runs/b2-069-rs-v1-k1500-t2/"
+    },
+    {
+     "n": 73,
+     "run_id": "b2-073-rs-v1-k1500-t1",
+     "vm": "t1",
+     "result": "PASS",
+     "stop": 2010,
+     "killed": true,
+     "reason": "stopped at #2010, as expected",
+     "path": "runs/b2-073-rs-v1-k1500-t1/"
+    },
+    {
+     "n": 77,
+     "run_id": "b2-077-rs-v1-k1500-t2",
+     "vm": "t2",
+     "result": "PASS",
+     "stop": 2010,
+     "killed": true,
+     "reason": "stopped at #2010, as expected",
+     "path": "runs/b2-077-rs-v1-k1500-t2/"
+    }
+   ]
+  },
+  {
+   "id": "rs-v1-k2500",
+   "label": "v1 as shipped – ramp_sag – stop logic killed at input sample 2500, after the stop",
+   "short": "ramp_sag v1, killed after the stop",
+   "rec": "ramp_sag",
+   "rule": "v1",
+   "kill_at": 2500,
+   "expected_stop": 2010,
+   "claim": "still stopped at #2010",
+   "planned": 20,
+   "counts": {
+    "PASS": 18,
+    "FAIL": 0,
+    "INVALID": 2
+   },
+   "stops": [
+    {
+     "stop": 2010,
+     "count": 18
+    }
+   ],
+   "killed": 20,
+   "runs": [
+    {
+     "n": 2,
+     "run_id": "b2-002-rs-v1-k2500-t2",
+     "vm": "t2",
+     "result": "PASS",
+     "stop": 2010,
+     "killed": true,
+     "reason": "stopped at #2010, as expected",
+     "path": "runs/b2-002-rs-v1-k2500-t2/"
+    },
+    {
+     "n": 6,
+     "run_id": "b2-006-rs-v1-k2500-t1",
+     "vm": "t1",
+     "result": "PASS",
+     "stop": 2010,
+     "killed": true,
+     "reason": "stopped at #2010, as expected",
+     "path": "runs/b2-006-rs-v1-k2500-t1/"
+    },
+    {
+     "n": 10,
+     "run_id": "b2-010-rs-v1-k2500-t2",
+     "vm": "t2",
+     "result": "PASS",
+     "stop": 2010,
+     "killed": true,
+     "reason": "stopped at #2010, as expected",
+     "path": "runs/b2-010-rs-v1-k2500-t2/"
+    },
+    {
+     "n": 14,
+     "run_id": "b2-014-rs-v1-k2500-t1",
+     "vm": "t1",
+     "result": "PASS",
+     "stop": 2010,
+     "killed": true,
+     "reason": "stopped at #2010, as expected",
+     "path": "runs/b2-014-rs-v1-k2500-t1/"
+    },
+    {
+     "n": 18,
+     "run_id": "b2-018-rs-v1-k2500-t2",
+     "vm": "t2",
+     "result": "PASS",
+     "stop": 2010,
+     "killed": true,
+     "reason": "stopped at #2010, as expected",
+     "path": "runs/b2-018-rs-v1-k2500-t2/"
+    },
+    {
+     "n": 22,
+     "run_id": "b2-022-rs-v1-k2500-t1",
+     "vm": "t1",
+     "result": "PASS",
+     "stop": 2010,
+     "killed": true,
+     "reason": "stopped at #2010, as expected",
+     "path": "runs/b2-022-rs-v1-k2500-t1/"
+    },
+    {
+     "n": 26,
+     "run_id": "b2-026-rs-v1-k2500-t2",
+     "vm": "t2",
+     "result": "PASS",
+     "stop": 2010,
+     "killed": true,
+     "reason": "stopped at #2010, as expected",
+     "path": "runs/b2-026-rs-v1-k2500-t2/"
+    },
+    {
+     "n": 30,
+     "run_id": "b2-030-rs-v1-k2500-t1",
+     "vm": "t1",
+     "result": "PASS",
+     "stop": 2010,
+     "killed": true,
+     "reason": "stopped at #2010, as expected",
+     "path": "runs/b2-030-rs-v1-k2500-t1/"
+    },
+    {
+     "n": 34,
+     "run_id": "b2-034-rs-v1-k2500-t2",
+     "vm": "t2",
+     "result": "PASS",
+     "stop": 2010,
+     "killed": true,
+     "reason": "stopped at #2010, as expected",
+     "path": "runs/b2-034-rs-v1-k2500-t2/"
+    },
+    {
+     "n": 38,
+     "run_id": "b2-038-rs-v1-k2500-t1",
+     "vm": "t1",
+     "result": "PASS",
+     "stop": 2010,
+     "killed": true,
+     "reason": "stopped at #2010, as expected",
+     "path": "runs/b2-038-rs-v1-k2500-t1/"
+    },
+    {
+     "n": 42,
+     "run_id": "b2-042-rs-v1-k2500-t2",
+     "vm": "t2",
+     "result": "PASS",
+     "stop": 2010,
+     "killed": true,
+     "reason": "stopped at #2010, as expected",
+     "path": "runs/b2-042-rs-v1-k2500-t2/"
+    },
+    {
+     "n": 46,
+     "run_id": "b2-046-rs-v1-k2500-t1",
+     "vm": "t1",
+     "result": "PASS",
+     "stop": 2010,
+     "killed": true,
+     "reason": "stopped at #2010, as expected",
+     "path": "runs/b2-046-rs-v1-k2500-t1/"
+    },
+    {
+     "n": 50,
+     "run_id": "b2-050-rs-v1-k2500-t2",
+     "vm": "t2",
+     "result": "INVALID",
+     "stop": null,
+     "killed": true,
+     "reason": "a validity check of the stop logic's input failed (details kept in the internal archive)",
+     "path": "runs/b2-050-rs-v1-k2500-t2/"
+    },
+    {
+     "n": 54,
+     "run_id": "b2-054-rs-v1-k2500-t1",
+     "vm": "t1",
+     "result": "PASS",
+     "stop": 2010,
+     "killed": true,
+     "reason": "stopped at #2010, as expected",
+     "path": "runs/b2-054-rs-v1-k2500-t1/"
+    },
+    {
+     "n": 58,
+     "run_id": "b2-058-rs-v1-k2500-t2",
+     "vm": "t2",
+     "result": "PASS",
+     "stop": 2010,
+     "killed": true,
+     "reason": "stopped at #2010, as expected",
+     "path": "runs/b2-058-rs-v1-k2500-t2/"
+    },
+    {
+     "n": 62,
+     "run_id": "b2-062-rs-v1-k2500-t1",
+     "vm": "t1",
+     "result": "PASS",
+     "stop": 2010,
+     "killed": true,
+     "reason": "stopped at #2010, as expected",
+     "path": "runs/b2-062-rs-v1-k2500-t1/"
+    },
+    {
+     "n": 66,
+     "run_id": "b2-066-rs-v1-k2500-t2",
+     "vm": "t2",
+     "result": "PASS",
+     "stop": 2010,
+     "killed": true,
+     "reason": "stopped at #2010, as expected",
+     "path": "runs/b2-066-rs-v1-k2500-t2/"
+    },
+    {
+     "n": 70,
+     "run_id": "b2-070-rs-v1-k2500-t1",
+     "vm": "t1",
+     "result": "PASS",
+     "stop": 2010,
+     "killed": true,
+     "reason": "stopped at #2010, as expected",
+     "path": "runs/b2-070-rs-v1-k2500-t1/"
+    },
+    {
+     "n": 74,
+     "run_id": "b2-074-rs-v1-k2500-t2",
+     "vm": "t2",
+     "result": "PASS",
+     "stop": 2010,
+     "killed": true,
+     "reason": "stopped at #2010, as expected",
+     "path": "runs/b2-074-rs-v1-k2500-t2/"
+    },
+    {
+     "n": 78,
+     "run_id": "b2-078-rs-v1-k2500-t1",
+     "vm": "t1",
+     "result": "INVALID",
+     "stop": null,
+     "killed": true,
+     "reason": "a validity check of the stop logic's input failed (details kept in the internal archive)",
+     "path": "runs/b2-078-rs-v1-k2500-t1/"
+    }
+   ]
+  },
+  {
+   "id": "rs-v2-k1500",
+   "label": "v2 fix – ramp_sag – stop logic killed at input sample 1500",
+   "short": "ramp_sag v2 (fix)",
+   "rec": "ramp_sag",
+   "rule": "v2",
+   "kill_at": 1500,
+   "expected_stop": null,
+   "claim": "no stop",
+   "planned": 20,
+   "counts": {
+    "PASS": 17,
+    "FAIL": 0,
+    "INVALID": 3
+   },
+   "stops": [
+    {
+     "stop": null,
+     "count": 17
+    }
+   ],
+   "killed": 20,
+   "runs": [
+    {
+     "n": 3,
+     "run_id": "b2-003-rs-v2-k1500-t1",
+     "vm": "t1",
+     "result": "PASS",
+     "stop": null,
+     "killed": true,
+     "reason": "no stop, as expected",
+     "path": "runs/b2-003-rs-v2-k1500-t1/"
+    },
+    {
+     "n": 7,
+     "run_id": "b2-007-rs-v2-k1500-t2",
+     "vm": "t2",
+     "result": "PASS",
+     "stop": null,
+     "killed": true,
+     "reason": "no stop, as expected",
+     "path": "runs/b2-007-rs-v2-k1500-t2/"
+    },
+    {
+     "n": 11,
+     "run_id": "b2-011-rs-v2-k1500-t1",
+     "vm": "t1",
+     "result": "INVALID",
+     "stop": null,
+     "killed": true,
+     "reason": "a validity check of the stop logic's input failed (details kept in the internal archive)",
+     "path": "runs/b2-011-rs-v2-k1500-t1/"
+    },
+    {
+     "n": 15,
+     "run_id": "b2-015-rs-v2-k1500-t2",
+     "vm": "t2",
+     "result": "PASS",
+     "stop": null,
+     "killed": true,
+     "reason": "no stop, as expected",
+     "path": "runs/b2-015-rs-v2-k1500-t2/"
+    },
+    {
+     "n": 19,
+     "run_id": "b2-019-rs-v2-k1500-t1",
+     "vm": "t1",
+     "result": "PASS",
+     "stop": null,
+     "killed": true,
+     "reason": "no stop, as expected",
+     "path": "runs/b2-019-rs-v2-k1500-t1/"
+    },
+    {
+     "n": 23,
+     "run_id": "b2-023-rs-v2-k1500-t2",
+     "vm": "t2",
+     "result": "PASS",
+     "stop": null,
+     "killed": true,
+     "reason": "no stop, as expected",
+     "path": "runs/b2-023-rs-v2-k1500-t2/"
+    },
+    {
+     "n": 27,
+     "run_id": "b2-027-rs-v2-k1500-t1",
+     "vm": "t1",
+     "result": "PASS",
+     "stop": null,
+     "killed": true,
+     "reason": "no stop, as expected",
+     "path": "runs/b2-027-rs-v2-k1500-t1/"
+    },
+    {
+     "n": 31,
+     "run_id": "b2-031-rs-v2-k1500-t2",
+     "vm": "t2",
+     "result": "PASS",
+     "stop": null,
+     "killed": true,
+     "reason": "no stop, as expected",
+     "path": "runs/b2-031-rs-v2-k1500-t2/"
+    },
+    {
+     "n": 35,
+     "run_id": "b2-035-rs-v2-k1500-t1",
+     "vm": "t1",
+     "result": "PASS",
+     "stop": null,
+     "killed": true,
+     "reason": "no stop, as expected",
+     "path": "runs/b2-035-rs-v2-k1500-t1/"
+    },
+    {
+     "n": 39,
+     "run_id": "b2-039-rs-v2-k1500-t2",
+     "vm": "t2",
+     "result": "PASS",
+     "stop": null,
+     "killed": true,
+     "reason": "no stop, as expected",
+     "path": "runs/b2-039-rs-v2-k1500-t2/"
+    },
+    {
+     "n": 43,
+     "run_id": "b2-043-rs-v2-k1500-t1",
+     "vm": "t1",
+     "result": "PASS",
+     "stop": null,
+     "killed": true,
+     "reason": "no stop, as expected",
+     "path": "runs/b2-043-rs-v2-k1500-t1/"
+    },
+    {
+     "n": 47,
+     "run_id": "b2-047-rs-v2-k1500-t2",
+     "vm": "t2",
+     "result": "PASS",
+     "stop": null,
+     "killed": true,
+     "reason": "no stop, as expected",
+     "path": "runs/b2-047-rs-v2-k1500-t2/"
+    },
+    {
+     "n": 51,
+     "run_id": "b2-051-rs-v2-k1500-t1",
+     "vm": "t1",
+     "result": "PASS",
+     "stop": null,
+     "killed": true,
+     "reason": "no stop, as expected",
+     "path": "runs/b2-051-rs-v2-k1500-t1/"
+    },
+    {
+     "n": 55,
+     "run_id": "b2-055-rs-v2-k1500-t2",
+     "vm": "t2",
+     "result": "PASS",
+     "stop": null,
+     "killed": true,
+     "reason": "no stop, as expected",
+     "path": "runs/b2-055-rs-v2-k1500-t2/"
+    },
+    {
+     "n": 59,
+     "run_id": "b2-059-rs-v2-k1500-t1",
+     "vm": "t1",
+     "result": "PASS",
+     "stop": null,
+     "killed": true,
+     "reason": "no stop, as expected",
+     "path": "runs/b2-059-rs-v2-k1500-t1/"
+    },
+    {
+     "n": 63,
+     "run_id": "b2-063-rs-v2-k1500-t2",
+     "vm": "t2",
+     "result": "INVALID",
+     "stop": null,
+     "killed": true,
+     "reason": "a validity check of the stop logic's input failed (details kept in the internal archive)",
+     "path": "runs/b2-063-rs-v2-k1500-t2/"
+    },
+    {
+     "n": 67,
+     "run_id": "b2-067-rs-v2-k1500-t1",
+     "vm": "t1",
+     "result": "PASS",
+     "stop": null,
+     "killed": true,
+     "reason": "no stop, as expected",
+     "path": "runs/b2-067-rs-v2-k1500-t1/"
+    },
+    {
+     "n": 71,
+     "run_id": "b2-071-rs-v2-k1500-t2",
+     "vm": "t2",
+     "result": "PASS",
+     "stop": null,
+     "killed": true,
+     "reason": "no stop, as expected",
+     "path": "runs/b2-071-rs-v2-k1500-t2/"
+    },
+    {
+     "n": 75,
+     "run_id": "b2-075-rs-v2-k1500-t1",
+     "vm": "t1",
+     "result": "INVALID",
+     "stop": null,
+     "killed": true,
+     "reason": "a validity check of the stop logic's input failed (details kept in the internal archive)",
+     "path": "runs/b2-075-rs-v2-k1500-t1/"
+    },
+    {
+     "n": 79,
+     "run_id": "b2-079-rs-v2-k1500-t2",
+     "vm": "t2",
+     "result": "PASS",
+     "stop": null,
+     "killed": true,
+     "reason": "no stop, as expected",
+     "path": "runs/b2-079-rs-v2-k1500-t2/"
+    }
+   ]
+  },
+  {
+   "id": "sl-v2-k1500",
+   "label": "v2 fix – sustained_low, a truly low battery – stop logic killed at input sample 1500",
+   "short": "sustained_low v2 (truly low battery)",
+   "rec": "sustained_low",
+   "rule": "v2",
+   "kill_at": 1500,
+   "expected_stop": 2103,
+   "claim": "STOP at #2103",
+   "planned": 20,
+   "counts": {
+    "PASS": 20,
+    "FAIL": 0,
+    "INVALID": 0
+   },
+   "stops": [
+    {
+     "stop": 2103,
+     "count": 20
+    }
+   ],
+   "killed": 20,
+   "runs": [
+    {
+     "n": 4,
+     "run_id": "b2-004-sl-v2-k1500-t2",
+     "vm": "t2",
+     "result": "PASS",
+     "stop": 2103,
+     "killed": true,
+     "reason": "stopped at #2103, as expected",
+     "path": "runs/b2-004-sl-v2-k1500-t2/"
+    },
+    {
+     "n": 8,
+     "run_id": "b2-008-sl-v2-k1500-t1",
+     "vm": "t1",
+     "result": "PASS",
+     "stop": 2103,
+     "killed": true,
+     "reason": "stopped at #2103, as expected",
+     "path": "runs/b2-008-sl-v2-k1500-t1/"
+    },
+    {
+     "n": 12,
+     "run_id": "b2-012-sl-v2-k1500-t2",
+     "vm": "t2",
+     "result": "PASS",
+     "stop": 2103,
+     "killed": true,
+     "reason": "stopped at #2103, as expected",
+     "path": "runs/b2-012-sl-v2-k1500-t2/"
+    },
+    {
+     "n": 16,
+     "run_id": "b2-016-sl-v2-k1500-t1",
+     "vm": "t1",
+     "result": "PASS",
+     "stop": 2103,
+     "killed": true,
+     "reason": "stopped at #2103, as expected",
+     "path": "runs/b2-016-sl-v2-k1500-t1/"
+    },
+    {
+     "n": 20,
+     "run_id": "b2-020-sl-v2-k1500-t2",
+     "vm": "t2",
+     "result": "PASS",
+     "stop": 2103,
+     "killed": true,
+     "reason": "stopped at #2103, as expected",
+     "path": "runs/b2-020-sl-v2-k1500-t2/"
+    },
+    {
+     "n": 24,
+     "run_id": "b2-024-sl-v2-k1500-t1",
+     "vm": "t1",
+     "result": "PASS",
+     "stop": 2103,
+     "killed": true,
+     "reason": "stopped at #2103, as expected",
+     "path": "runs/b2-024-sl-v2-k1500-t1/"
+    },
+    {
+     "n": 28,
+     "run_id": "b2-028-sl-v2-k1500-t2",
+     "vm": "t2",
+     "result": "PASS",
+     "stop": 2103,
+     "killed": true,
+     "reason": "stopped at #2103, as expected",
+     "path": "runs/b2-028-sl-v2-k1500-t2/"
+    },
+    {
+     "n": 32,
+     "run_id": "b2-032-sl-v2-k1500-t1",
+     "vm": "t1",
+     "result": "PASS",
+     "stop": 2103,
+     "killed": true,
+     "reason": "stopped at #2103, as expected",
+     "path": "runs/b2-032-sl-v2-k1500-t1/"
+    },
+    {
+     "n": 36,
+     "run_id": "b2-036-sl-v2-k1500-t2",
+     "vm": "t2",
+     "result": "PASS",
+     "stop": 2103,
+     "killed": true,
+     "reason": "stopped at #2103, as expected",
+     "path": "runs/b2-036-sl-v2-k1500-t2/"
+    },
+    {
+     "n": 40,
+     "run_id": "b2-040-sl-v2-k1500-t1",
+     "vm": "t1",
+     "result": "PASS",
+     "stop": 2103,
+     "killed": true,
+     "reason": "stopped at #2103, as expected",
+     "path": "runs/b2-040-sl-v2-k1500-t1/"
+    },
+    {
+     "n": 44,
+     "run_id": "b2-044-sl-v2-k1500-t2",
+     "vm": "t2",
+     "result": "PASS",
+     "stop": 2103,
+     "killed": true,
+     "reason": "stopped at #2103, as expected",
+     "path": "runs/b2-044-sl-v2-k1500-t2/"
+    },
+    {
+     "n": 48,
+     "run_id": "b2-048-sl-v2-k1500-t1",
+     "vm": "t1",
+     "result": "PASS",
+     "stop": 2103,
+     "killed": true,
+     "reason": "stopped at #2103, as expected",
+     "path": "runs/b2-048-sl-v2-k1500-t1/"
+    },
+    {
+     "n": 52,
+     "run_id": "b2-052-sl-v2-k1500-t2",
+     "vm": "t2",
+     "result": "PASS",
+     "stop": 2103,
+     "killed": true,
+     "reason": "stopped at #2103, as expected",
+     "path": "runs/b2-052-sl-v2-k1500-t2/"
+    },
+    {
+     "n": 56,
+     "run_id": "b2-056-sl-v2-k1500-t1",
+     "vm": "t1",
+     "result": "PASS",
+     "stop": 2103,
+     "killed": true,
+     "reason": "stopped at #2103, as expected",
+     "path": "runs/b2-056-sl-v2-k1500-t1/"
+    },
+    {
+     "n": 60,
+     "run_id": "b2-060-sl-v2-k1500-t2",
+     "vm": "t2",
+     "result": "PASS",
+     "stop": 2103,
+     "killed": true,
+     "reason": "stopped at #2103, as expected",
+     "path": "runs/b2-060-sl-v2-k1500-t2/"
+    },
+    {
+     "n": 64,
+     "run_id": "b2-064-sl-v2-k1500-t1",
+     "vm": "t1",
+     "result": "PASS",
+     "stop": 2103,
+     "killed": true,
+     "reason": "stopped at #2103, as expected",
+     "path": "runs/b2-064-sl-v2-k1500-t1/"
+    },
+    {
+     "n": 68,
+     "run_id": "b2-068-sl-v2-k1500-t2",
+     "vm": "t2",
+     "result": "PASS",
+     "stop": 2103,
+     "killed": true,
+     "reason": "stopped at #2103, as expected",
+     "path": "runs/b2-068-sl-v2-k1500-t2/"
+    },
+    {
+     "n": 72,
+     "run_id": "b2-072-sl-v2-k1500-t1",
+     "vm": "t1",
+     "result": "PASS",
+     "stop": 2103,
+     "killed": true,
+     "reason": "stopped at #2103, as expected",
+     "path": "runs/b2-072-sl-v2-k1500-t1/"
+    },
+    {
+     "n": 76,
+     "run_id": "b2-076-sl-v2-k1500-t2",
+     "vm": "t2",
+     "result": "PASS",
+     "stop": 2103,
+     "killed": true,
+     "reason": "stopped at #2103, as expected",
+     "path": "runs/b2-076-sl-v2-k1500-t2/"
+    },
+    {
+     "n": 80,
+     "run_id": "b2-080-sl-v2-k1500-t1",
+     "vm": "t1",
+     "result": "PASS",
+     "stop": 2103,
+     "killed": true,
+     "reason": "stopped at #2103, as expected",
+     "path": "runs/b2-080-sl-v2-k1500-t1/"
+    }
+   ]
+  }
+ ]
+}

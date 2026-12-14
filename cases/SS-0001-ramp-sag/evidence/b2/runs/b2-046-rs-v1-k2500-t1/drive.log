@@ -1,0 +1,8 @@
+START pid=49836058 name=/dev/name/local/samestop-drive policy=FIFO prio=30 runmask=0x1 inherit=0x1
+PUBLISH policy=RR prio=9 runmask=0x1 inherit=0x1
+CLIENT role=stoplogic scoid=65538 pid=49930268 gen=1
+CLIENT role=limiter scoid=65539 pid=49930267
+STATE from=IDLE to=DRIVE seq=1 cause=cmd
+STATE from=DRIVE to=STOPPED seq=2010 cause=safety_stop
+DISCONNECT scoid=65538
+CLIENT role=stoplogic scoid=65538 pid=50237461 gen=2

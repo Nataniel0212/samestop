@@ -1,0 +1,508 @@
+samestop_mapping: 1
+drafted_by:
+  kind: claude-code-cli
+  model: claude-opus-5-5
+  effort: high
+  cli: Claude Code 2.1.346
+  at: '2026-12-12T18:52:19+00:00'
+  prompt_sha256: dca18cfbd01941d92b1ece63b889cfdd64993e2fbc4eef2ad0cac773e755adad
+  via: envelope file
+frame_ms: 20
+drafted_from:
+  recording: ramp_sag.mcap
+  recording_sha256: 7da3153d28a20439fa201bbe8de2d68efbfb4092aeffd1c60a376d25cca12257
+  catalog_sha256: 333dcca3a9496f525555cde1c4074ac78546132427f09552e602c85fca5ae6f6
+schemas:
+  /mission_phase:
+    type: std_msgs/msg/String
+    sha256: 373adf4cd58d3885a358d747f50e812fcde087fd8ff3af7aa3a7431b9ff4b769
+  /cmd_vel:
+    type: geometry_msgs/msg/Twist
+    sha256: 042783a1151905f9990729089718266f716c3dea01d390f8ea8476f4d5a24496
+  /odom:
+    type: nav_msgs/msg/Odometry
+    sha256: 7ac7bb0416b8358f83966da45ade8327377a7e92f160f8278e1ee4ad979c516e
+  /drive_status:
+    type: samestop_demo_msgs/msg/DriveStatus
+    sha256: 6706ea128f57dd1b2a4e8f0559b5f2393e2ee860668d36c6ca89bceddab80099
+  /battery_state:
+    type: sensor_msgs/msg/BatteryState
+    sha256: 59e02d9681b164d1fff3d7c70b2121cc42da31f353e185819ef48424a52fd715
+  /fork_state:
+    type: samestop_demo_msgs/msg/ForkState
+    sha256: 5b6c2476391ca6ad914d59ae70617cf0db104a75ee728267b1cdc94c3f35908a
+  /safety_status:
+    type: samestop_demo_msgs/msg/SafetyStatus
+    sha256: 848c4ead9c25cfbc9d141431d208b7d1c6b53e63df7f3cfb4fa3e3564d3d9581
+entries:
+- id: e01
+  source: /mission_phase.data
+  target: Robot.Mission.Phase
+  transform:
+    fn: none
+    scale: 1
+    offset: 0
+  round: 4
+  confidence: 0.98
+  reason: All 7 observed strings match the catalog's allowed values exactly. IDLE is allowed but never appears in this recording.
+  approved: true
+  approved_by: Nataniel
+  approved_at: '2026-12-12T18:57:50+00:00'
+- id: e02
+  source: /cmd_vel.linear.x
+  target: Robot.Drive.CmdSpeed
+  transform:
+    fn: none
+    scale: 1
+    offset: 0
+  round: 4
+  confidence: 0.96
+  reason: Twist linear.x is forward velocity in m/s (ROS convention, forward +), matching 'forward +' in the catalog. Observed -0.4..1.2 is inside
+    -2..2. The schema does not state units, and the reviewer should confirm /cmd_vel is the navigation command and not a post-safety-limiter output.
+  approved: true
+  approved_by: Nataniel
+  approved_at: '2026-12-12T18:57:50+00:00'
+- id: e03
+  source: /cmd_vel.angular.z
+  target: Robot.Drive.CmdYawRate
+  transform:
+    fn: none
+    scale: 1
+    offset: 0
+  round: 4
+  confidence: 0.95
+  reason: Twist angular.z is yaw rate in rad/s by ROS convention (counter-clockwise +). Observed 0..0.5236 (30 deg/s in rad/s) is inside -2..2.
+    The catalog does not state a yaw sign, so CCW-positive is assumed.
+  approved: true
+  approved_by: Nataniel
+  approved_at: '2026-12-12T18:57:50+00:00'
+- id: e04
+  source: /odom.pose.pose.position.x
+  target: Robot.Pose.X
+  transform:
+    fn: none
+    scale: 1
+    offset: 0
+  round: 4
+  confidence: 0.98
+  reason: Odometry position x in metres by ROS convention, matching 'Recorded odometry x'. Observed 0..18.36 is inside -1000..1000.
+  approved: true
+  approved_by: Nataniel
+  approved_at: '2026-12-12T18:57:50+00:00'
+- id: e05
+  source: /odom.pose.pose.position.y
+  target: Robot.Pose.Y
+  transform:
+    fn: none
+    scale: 1
+    offset: 0
+  round: 4
+  confidence: 0.98
+  reason: Odometry position y in metres by ROS convention, matching 'Recorded odometry y'. Observed -0.862738..0 is inside -1000..1000.
+  approved: true
+  approved_by: Nataniel
+  approved_at: '2026-12-12T18:57:50+00:00'
+- id: e06
+  source: /odom.pose.pose.orientation
+  target: Robot.Pose.Yaw
+  transform:
+    fn: quat_to_yaw
+    scale: 1
+    offset: 0
+  round: 4
+  confidence: 0.97
+  reason: The catalog wants heading in rad and the recording holds a quaternion. x and y are always 0 (pure yaw), and z 0..0.707108 with w 1..0.707105
+    gives about 0..1.571 rad, inside -3.1416..3.1416.
+  approved: true
+  approved_by: Nataniel
+  approved_at: '2026-12-12T18:57:50+00:00'
+- id: e07
+  source: /odom.twist.twist.linear.x
+  target: Robot.Drive.Speed
+  transform:
+    fn: none
+    scale: 1
+    offset: 0
+  round: 4
+  confidence: 0.97
+  reason: The schema says twist is in child_frame_id, which is base_link, so linear.x is body-frame forward speed in m/s. Observed -0.399985..1.2
+    tracks the command range and is inside -2..2.
+  approved: true
+  approved_by: Nataniel
+  approved_at: '2026-12-12T18:57:50+00:00'
+- id: e08
+  source: /odom.twist.twist.angular.z
+  target: Robot.Drive.YawRate
+  transform:
+    fn: none
+    scale: 1
+    offset: 0
+  round: 4
+  confidence: 0.96
+  reason: Yaw rate about base_link z in rad/s by ROS convention. Observed 0..0.5236 is inside -3..3 and matches the commanded range; positive
+    rate agrees with the increasing odometry yaw.
+  approved: true
+  approved_by: Nataniel
+  approved_at: '2026-12-12T18:57:50+00:00'
+- id: e09
+  source: /drive_status.motor_current_left
+  target: Robot.Drive.MotorCurrentLeft
+  transform:
+    fn: none
+    scale: 1
+    offset: 0
+  round: 4
+  confidence: 0.9
+  reason: The schema comment gives 'A, phase-current estimate' and observed 0..131.2 is inside 0..400. The catalog only says 'traction motor current',
+    so the reviewer should confirm phase current (not DC-side, and RMS or peak) is what is expected.
+  approved: true
+  approved_by: Nataniel
+  approved_at: '2026-12-12T18:57:50+00:00'
+- id: e10
+  source: /drive_status.motor_current_right
+  target: Robot.Drive.MotorCurrentRight
+  transform:
+    fn: none
+    scale: 1
+    offset: 0
+  round: 4
+  confidence: 0.9
+  reason: The schema comment gives unit A and observed 0..131.2 is inside 0..400. The same question about phase current versus DC-side current
+    applies as for the left motor.
+  approved: true
+  approved_by: Nataniel
+  approved_at: '2026-12-12T18:57:50+00:00'
+- id: e11
+  source: /drive_status.fault_code
+  target: Robot.Field.DriveFaultCode
+  transform:
+    fn: none
+    scale: 1
+    offset: 0
+  round: 4
+  confidence: 0.97
+  reason: This is the uint8 fault code reported by the vendor drive controller, matching the catalog's field-firmware ground-truth signal. The
+    observed maximum 49 is 0x31, documented as the undervoltage latch, so the code must pass through unscaled.
+  approved: true
+  approved_by: Nataniel
+  approved_at: '2026-12-12T18:57:50+00:00'
+- id: e12
+  source: /drive_status.brake_engaged
+  target: Robot.Field.BrakeEngaged
+  transform:
+    fn: none
+    scale: 1
+    offset: 0
+  round: 4
+  confidence: 0.97
+  reason: Boolean with the same name and polarity as the catalog's recorded brake state from the field firmware. Observed 992 true and 808 false.
+  approved: true
+  approved_by: Nataniel
+  approved_at: '2026-12-12T18:57:50+00:00'
+- id: e13
+  source: /battery_state.voltage
+  target: Robot.Battery.Voltage
+  transform:
+    fn: none
+    scale: 1
+    offset: 0
+  round: 4
+  confidence: 0.98
+  reason: The schema comment says 'Voltage in Volts'. Observed 41.67..45.43 V is inside 30..60 V.
+  approved: true
+  approved_by: Nataniel
+  approved_at: '2026-12-12T18:57:50+00:00'
+- id: e14
+  source: /battery_state.current
+  target: Robot.Battery.Current
+  transform:
+    fn: none
+    scale: -1
+    offset: 0
+  round: 4
+  confidence: 0.97
+  reason: The ROS comment says 'Negative when discharging (A)' while the catalog is positive when discharging, so the sign is inverted. Observed
+    -172..-8 with status always 2 (DISCHARGING) confirms the source sign and becomes 8..172 A, inside -60..400.
+  approved: true
+  approved_by: Nataniel
+  approved_at: '2026-12-12T18:57:50+00:00'
+- id: e15
+  source: /battery_state.percentage
+  target: Robot.Battery.StateOfCharge
+  transform:
+    fn: none
+    scale: 100
+    offset: 0
+  round: 4
+  confidence: 0.98
+  reason: The ROS comment says 'Charge percentage on 0 to 1 range' and the catalog uses 0-100 percent. Observed 0.186..0.19 becomes 18.6..19.0
+    percent.
+  approved: true
+  approved_by: Nataniel
+  approved_at: '2026-12-12T18:57:50+00:00'
+- id: e16
+  source: /battery_state.temperature
+  target: Robot.Battery.Temperature
+  transform:
+    fn: none
+    scale: 1
+    offset: 0
+  round: 4
+  confidence: 0.93
+  reason: The schema comment says degrees Celsius, and observed 31.0..32.8 is inside -20..80. Four samples are non-finite (NaN means unmeasured
+    per the comment), so the reviewer must confirm the converter drops or holds them and never publishes NaN.
+  approved: true
+  approved_by: Nataniel
+  approved_at: '2026-12-12T18:57:50+00:00'
+- id: e17
+  source: /fork_state.load_kg
+  target: Robot.Payload.Mass
+  transform:
+    fn: none
+    scale: 1
+    offset: 0
+  round: 4
+  confidence: 0.97
+  reason: The field is in kg and commented 'load cell estimate', matching 'Load-cell payload estimate'. Observed 0..850 is inside 0..1500.
+  approved: true
+  approved_by: Nataniel
+  approved_at: '2026-12-12T18:57:50+00:00'
+- id: e18
+  source: /fork_state.height_m
+  target: Robot.Fork.Height
+  transform:
+    fn: none
+    scale: 1
+    offset: 0
+  round: 4
+  confidence: 0.97
+  reason: The field name gives metres and the catalog unit is m. Observed 0.08..0.25 is inside 0..2.0.
+  approved: true
+  approved_by: Nataniel
+  approved_at: '2026-12-12T18:57:50+00:00'
+- id: e19
+  source: /fork_state.pallet_detected
+  target: Robot.Fork.PalletDetected
+  transform:
+    fn: none
+    scale: 1
+    offset: 0
+  round: 4
+  confidence: 0.98
+  reason: Boolean with the same name and meaning as the catalog signal. Observed 689 true and 211 false.
+  approved: true
+  approved_by: Nataniel
+  approved_at: '2026-12-12T18:57:50+00:00'
+- id: e20
+  source: /fork_state.lift_motor_current_a
+  target: Robot.Fork.LiftCurrent
+  transform:
+    fn: none
+    scale: 1
+    offset: 0
+  round: 4
+  confidence: 0.97
+  reason: The field name gives lift motor current in amperes, matching the catalog. Observed 0..125 is inside 0..300.
+  approved: true
+  approved_by: Nataniel
+  approved_at: '2026-12-12T18:57:50+00:00'
+- id: e21
+  source: /safety_status.active_field_set
+  target: Robot.Safety.FieldSet
+  transform:
+    fn: none
+    scale: 1
+    offset: 0
+  round: 4
+  confidence: 0.98
+  reason: The schema comment '1 travel empty, 2 travel loaded, 3 docking/ramp' is the same encoding as the catalog. Observed range is 1..3.
+  approved: true
+  approved_by: Nataniel
+  approved_at: '2026-12-12T18:57:50+00:00'
+- id: e22
+  source: /safety_status.protective_field_violated
+  target: Robot.Safety.ProtectiveFieldViolated
+  transform:
+    fn: none
+    scale: 1
+    offset: 0
+  round: 4
+  confidence: 0.97
+  reason: Boolean whose name and polarity match the catalog. It is false in all 900 samples, so the recording does not exercise the true state.
+  approved: true
+  approved_by: Nataniel
+  approved_at: '2026-12-12T18:57:50+00:00'
+- id: e23
+  source: /safety_status.warning_field_violated
+  target: Robot.Safety.WarningFieldViolated
+  transform:
+    fn: none
+    scale: 1
+    offset: 0
+  round: 4
+  confidence: 0.98
+  reason: Boolean whose name and polarity match the catalog. Observed 25 true and 875 false.
+  approved: true
+  approved_by: Nataniel
+  approved_at: '2026-12-12T18:57:50+00:00'
+- id: e24
+  source: /safety_status.estop_pressed
+  target: Robot.Safety.EStopPressed
+  transform:
+    fn: none
+    scale: 1
+    offset: 0
+  round: 4
+  confidence: 0.97
+  reason: Boolean whose name and polarity (true = pressed) match the catalog. It is false in all 900 samples, so the recording does not exercise
+    the true state.
+  approved: true
+  approved_by: Nataniel
+  approved_at: '2026-12-12T18:57:50+00:00'
+- id: e25
+  source: /safety_status.scanner_state
+  target: Robot.Safety.ScannerState
+  transform:
+    fn: none
+    scale: 1
+    offset: 0
+  round: 4
+  confidence: 0.98
+  reason: The schema comment 'OK | CONTAMINATED | FAULT' is identical to the catalog's allowed values. Only OK was observed.
+  approved: true
+  approved_by: Nataniel
+  approved_at: '2026-12-12T18:57:50+00:00'
+ignore:
+- source: /cmd_vel.linear.y
+  reason: Lateral velocity command; always 0 and no catalog signal.
+  approved: true
+  approved_by: Nataniel
+  approved_at: '2026-12-12T18:57:50+00:00'
+- source: /cmd_vel.linear.z
+  reason: Vertical velocity command; always 0 and no catalog signal.
+  approved: true
+  approved_by: Nataniel
+  approved_at: '2026-12-12T18:57:50+00:00'
+- source: /cmd_vel.angular.x
+  reason: Roll-rate command; always 0 and no catalog signal.
+  approved: true
+  approved_by: Nataniel
+  approved_at: '2026-12-12T18:57:50+00:00'
+- source: /cmd_vel.angular.y
+  reason: Pitch-rate command; always 0 and no catalog signal.
+  approved: true
+  approved_by: Nataniel
+  approved_at: '2026-12-12T18:57:50+00:00'
+- source: /odom.header
+  reason: Timestamp and frame id metadata ('odom'); no catalog signal.
+  approved: true
+  approved_by: Nataniel
+  approved_at: '2026-12-12T18:57:50+00:00'
+- source: /odom.child_frame_id
+  reason: Constant frame name 'base_link'; metadata used only to interpret the twist.
+  approved: true
+  approved_by: Nataniel
+  approved_at: '2026-12-12T18:57:50+00:00'
+- source: /odom.pose.pose.position.z
+  reason: Always 0 (planar odometry) and no catalog signal.
+  approved: true
+  approved_by: Nataniel
+  approved_at: '2026-12-12T18:57:50+00:00'
+- source: /odom.pose.covariance
+  reason: Pose uncertainty matrix; no catalog signal.
+  approved: true
+  approved_by: Nataniel
+  approved_at: '2026-12-12T18:57:50+00:00'
+- source: /odom.twist.twist.linear.y
+  reason: Lateral speed; always 0 and no catalog signal.
+  approved: true
+  approved_by: Nataniel
+  approved_at: '2026-12-12T18:57:50+00:00'
+- source: /odom.twist.twist.linear.z
+  reason: Vertical speed; always 0 and no catalog signal.
+  approved: true
+  approved_by: Nataniel
+  approved_at: '2026-12-12T18:57:50+00:00'
+- source: /odom.twist.twist.angular.x
+  reason: Roll rate; always 0 and no catalog signal.
+  approved: true
+  approved_by: Nataniel
+  approved_at: '2026-12-12T18:57:50+00:00'
+- source: /odom.twist.twist.angular.y
+  reason: Pitch rate; always 0 and no catalog signal.
+  approved: true
+  approved_by: Nataniel
+  approved_at: '2026-12-12T18:57:50+00:00'
+- source: /odom.twist.covariance
+  reason: Twist uncertainty matrix; no catalog signal.
+  approved: true
+  approved_by: Nataniel
+  approved_at: '2026-12-12T18:57:50+00:00'
+- source: /battery_state.header
+  reason: Timestamp and frame id metadata ('battery'); no catalog signal.
+  approved: true
+  approved_by: Nataniel
+  approved_at: '2026-12-12T18:57:50+00:00'
+- source: /battery_state.charge
+  reason: Non-finite in all 4500 samples (unmeasured) and no catalog signal.
+  approved: true
+  approved_by: Nataniel
+  approved_at: '2026-12-12T18:57:50+00:00'
+- source: /battery_state.capacity
+  reason: Non-finite in all 4500 samples (unmeasured) and no catalog signal.
+  approved: true
+  approved_by: Nataniel
+  approved_at: '2026-12-12T18:57:50+00:00'
+- source: /battery_state.design_capacity
+  reason: Constant 105 Ah design value; no catalog signal.
+  approved: true
+  approved_by: Nataniel
+  approved_at: '2026-12-12T18:57:50+00:00'
+- source: /battery_state.power_supply_status
+  reason: No catalog signal. Constant 2 (DISCHARGING), used only as evidence for the current sign.
+  approved: true
+  approved_by: Nataniel
+  approved_at: '2026-12-12T18:57:50+00:00'
+- source: /battery_state.power_supply_health
+  reason: No catalog signal for battery health; constant 1 (GOOD).
+  approved: true
+  approved_by: Nataniel
+  approved_at: '2026-12-12T18:57:50+00:00'
+- source: /battery_state.power_supply_technology
+  reason: Constant 2 (LION) chemistry metadata; no catalog signal.
+  approved: true
+  approved_by: Nataniel
+  approved_at: '2026-12-12T18:57:50+00:00'
+- source: /battery_state.present
+  reason: Always true and no catalog signal.
+  approved: true
+  approved_by: Nataniel
+  approved_at: '2026-12-12T18:57:50+00:00'
+- source: /battery_state.cell_voltage
+  reason: Array is empty in every message and there is no catalog signal.
+  approved: true
+  approved_by: Nataniel
+  approved_at: '2026-12-12T18:57:50+00:00'
+- source: /battery_state.cell_temperature
+  reason: Array is empty in every message and there is no catalog signal.
+  approved: true
+  approved_by: Nataniel
+  approved_at: '2026-12-12T18:57:50+00:00'
+- source: /battery_state.location
+  reason: Constant slot label 'main'; metadata with no catalog signal.
+  approved: true
+  approved_by: Nataniel
+  approved_at: '2026-12-12T18:57:50+00:00'
+- source: /battery_state.serial_number
+  reason: Constant pack identifier; metadata with no catalog signal.
+  approved: true
+  approved_by: Nataniel
+  approved_at: '2026-12-12T18:57:50+00:00'
+unmapped_targets: []
+approval:
+  by: Nataniel
+  at: '2026-12-12T18:57:50+00:00'
+  catalog_sha256: 333dcca3a9496f525555cde1c4074ac78546132427f09552e602c85fca5ae6f6
+  warnings_acknowledged:
+  - 'e16: 4/4500 samples (0.09 %) would be rejected: {''non-finite (NaN/Inf)'': 4}; transformed range [31, 32.8] vs catalog [-20, 80]'
+  digest: 6d7c8dbe60861e3fa7ff219de4bb73461f95460c61b6021ec66dbea414776e62

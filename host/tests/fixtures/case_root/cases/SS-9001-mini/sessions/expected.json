@@ -1,0 +1,16 @@
+{
+ "mini": {
+  "v1": 2,
+  "v2": null,
+  "sensitive_ranges": [
+   [
+    1,
+    4
+   ]
+  ],
+  "decision_frames": {
+   "v1": 2,
+   "v2": null
+  }
+ }
+}

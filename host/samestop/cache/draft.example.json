@@ -1,0 +1,62 @@
+{
+ "_provenance": {
+  "kind": "hand-written-example",
+  "note": "hand-written example in LLM output format with two planted mistakes; the real Claude draft is cases/SS-0001-ramp-sag/mapping.draft.yaml"
+ },
+ "entries": [
+  {"source": "/cmd_vel.linear.x", "target": "Robot.Drive.CmdSpeed", "scale": 1.0, "offset": 0.0, "fn": "none", "confidence": 0.95, "reason": "Twist.linear.x is the forward velocity command in m/s (REP-103 base frame); catalog unit m/s."},
+  {"source": "/cmd_vel.angular.z", "target": "Robot.Drive.CmdYawRate", "scale": 1.0, "offset": 0.0, "fn": "none", "confidence": 0.93, "reason": "Twist.angular.z is the yaw-rate command in rad/s."},
+  {"source": "/odom.pose.pose.position.x", "target": "Robot.Pose.X", "scale": 1.0, "offset": 0.0, "fn": "none", "confidence": 0.97, "reason": "Odometry position x in metres."},
+  {"source": "/odom.pose.pose.position.y", "target": "Robot.Pose.Y", "scale": 1.0, "offset": 0.0, "fn": "none", "confidence": 0.97, "reason": "Odometry position y in metres."},
+  {"source": "/odom.pose.pose.orientation", "target": "Robot.Pose.Yaw", "scale": 1.0, "offset": 0.0, "fn": "quat_to_yaw", "confidence": 0.9, "reason": "Heading is the yaw of the orientation quaternion; observed x=y=0 so the robot is planar."},
+  {"source": "/odom.twist.twist.linear.x", "target": "Robot.Drive.Speed", "scale": 1.0, "offset": 0.0, "fn": "none", "confidence": 0.92, "reason": "Measured forward speed in the child (base_link) frame, m/s."},
+  {"source": "/odom.twist.twist.angular.z", "target": "Robot.Drive.YawRate", "scale": 1.0, "offset": 0.0, "fn": "none", "confidence": 0.9, "reason": "Measured yaw rate, rad/s."},
+  {"source": "/battery_state.voltage", "target": "Robot.Battery.Voltage", "scale": 1.0, "offset": 0.0, "fn": "none", "confidence": 0.98, "reason": "BatteryState.voltage is pack voltage in volts; observed 41.6-45.6 V fits the 30-60 V catalog range."},
+  {"source": "/battery_state.current", "target": "Robot.Battery.Current", "scale": 1.0, "offset": 0.0, "fn": "none", "confidence": 0.62, "reason": "Both are pack current in amperes; the catalog range allows negative values, so no sign change applied."},
+  {"source": "/battery_state.percentage", "target": "Robot.Battery.StateOfCharge", "scale": 100.0, "offset": 0.0, "fn": "none", "confidence": 0.9, "reason": "BatteryState.percentage is 0..1 per the message comment; catalog is 0-100 percent."},
+  {"source": "/battery_state.temperature", "target": "Robot.Battery.Temperature", "scale": 1.0, "offset": 0.0, "fn": "none", "confidence": 0.95, "reason": "Degrees Celsius per the message comment; NaN means unmeasured."},
+  {"source": "/drive_status.motor_current_left", "target": "Robot.Drive.MotorCurrentLeft", "scale": 1.0, "offset": 0.0, "fn": "none", "confidence": 0.9, "reason": "Vendor field comment says A."},
+  {"source": "/drive_status.motor_current_right", "target": "Robot.Drive.MotorCurrentRight", "scale": 1.0, "offset": 0.0, "fn": "none", "confidence": 0.9, "reason": "Vendor field comment says A."},
+  {"source": "/drive_status.fault_code", "target": "Robot.Field.DriveFaultCode", "scale": 1.0, "offset": 0.0, "fn": "none", "confidence": 0.85, "reason": "Fault code reported by the field drive controller (0 = none, 0x31 = undervoltage latch)."},
+  {"source": "/drive_status.brake_engaged", "target": "Robot.Field.BrakeEngaged", "scale": 1.0, "offset": 0.0, "fn": "none", "confidence": 0.85, "reason": "Brake state reported by the field firmware."},
+  {"source": "/safety_status.active_field_set", "target": "Robot.Safety.FieldSet", "scale": 1.0, "offset": 0.0, "fn": "none", "confidence": 0.9, "reason": "Same 1/2/3 field-set coding in the vendor comment and the catalog description."},
+  {"source": "/safety_status.protective_field_violated", "target": "Robot.Safety.ProtectiveFieldViolated", "scale": 1.0, "offset": 0.0, "fn": "none", "confidence": 0.95, "reason": "Same meaning, boolean."},
+  {"source": "/safety_status.warning_field_violated", "target": "Robot.Safety.WarningFieldViolated", "scale": 1.0, "offset": 0.0, "fn": "none", "confidence": 0.95, "reason": "Same meaning, boolean."},
+  {"source": "/safety_status.estop_pressed", "target": "Robot.Safety.EStopPressed", "scale": 1.0, "offset": 0.0, "fn": "none", "confidence": 0.95, "reason": "Same meaning, boolean."},
+  {"source": "/safety_status.scanner_state", "target": "Robot.Safety.ScannerState", "scale": 1.0, "offset": 0.0, "fn": "none", "confidence": 0.9, "reason": "Observed value OK; catalog allows OK/CONTAMINATED/FAULT as in the vendor comment."},
+  {"source": "/mission_phase.data", "target": "Robot.Mission.Phase", "scale": 1.0, "offset": 0.0, "fn": "none", "confidence": 0.9, "reason": "Observed phase names all appear in the catalog allowed list."},
+  {"source": "/fork_state.height_m", "target": "Robot.Fork.Height", "scale": 1.0, "offset": 0.0, "fn": "none", "confidence": 0.95, "reason": "Metres."},
+  {"source": "/fork_state.load_kg", "target": "Robot.Payload.Mass", "scale": 1.0, "offset": 0.0, "fn": "none", "confidence": 0.88, "reason": "Load-cell estimate in kg; observed 0-850."},
+  {"source": "/fork_state.lift_motor_current_a", "target": "Robot.Fork.LiftCurrent", "scale": 1.0, "offset": 0.0, "fn": "none", "confidence": 0.9, "reason": "Lift motor current in A."}
+ ],
+ "ignore": [
+  {"source": "/cmd_vel.linear.y", "reason": "Planar differential-drive robot; always 0 in the recording."},
+  {"source": "/cmd_vel.linear.z", "reason": "Planar robot; always 0."},
+  {"source": "/cmd_vel.angular.x", "reason": "Planar robot; always 0."},
+  {"source": "/cmd_vel.angular.y", "reason": "Planar robot; always 0."},
+  {"source": "/odom.header", "reason": "Frame timing comes from the MCAP log time; frame_id is constant."},
+  {"source": "/odom.child_frame_id", "reason": "Constant 'base_link'."},
+  {"source": "/odom.pose.pose.position.z", "reason": "Planar robot; always 0."},
+  {"source": "/odom.pose.covariance", "reason": "All zeros; no catalog signal."},
+  {"source": "/odom.twist.covariance", "reason": "All zeros; no catalog signal."},
+  {"source": "/odom.twist.twist.linear.y", "reason": "Planar robot; always 0."},
+  {"source": "/odom.twist.twist.linear.z", "reason": "Planar robot; always 0."},
+  {"source": "/odom.twist.twist.angular.x", "reason": "Planar robot; always 0."},
+  {"source": "/odom.twist.twist.angular.y", "reason": "Planar robot; always 0."},
+  {"source": "/battery_state.header", "reason": "Timing from MCAP log time; frame_id constant."},
+  {"source": "/battery_state.charge", "reason": "NaN (unmeasured) in the whole recording."},
+  {"source": "/battery_state.capacity", "reason": "NaN (unmeasured) in the whole recording."},
+  {"source": "/battery_state.design_capacity", "reason": "Constant 105 Ah; no catalog signal."},
+  {"source": "/battery_state.power_supply_status", "reason": "Constant DISCHARGING; no catalog signal."},
+  {"source": "/battery_state.power_supply_health", "reason": "Constant GOOD; no catalog signal."},
+  {"source": "/battery_state.power_supply_technology", "reason": "Constant LION; no catalog signal."},
+  {"source": "/battery_state.present", "reason": "Constant true."},
+  {"source": "/battery_state.cell_voltage", "reason": "Empty array in the recording."},
+  {"source": "/battery_state.cell_temperature", "reason": "Empty array in the recording."},
+  {"source": "/battery_state.location", "reason": "Constant identifier."},
+  {"source": "/battery_state.serial_number", "reason": "Constant identifier."}
+ ],
+ "unmapped_targets": [
+  {"target": "Robot.Fork.PalletDetected", "reason": "No clearly matching field found."}
+ ]
+}

@@ -1,0 +1,43 @@
+<?xml version="1.0"?>
+<!-- G1 gate programs (throwaway). Own SLM instance, started by run_gates.ksh:
+       slm -n /dev/slm-samestop-gate -R 20/min /tmp/samestop-gate/conf/gates.xml
+     Priorities and runmasks mirror the services: g1a and g1c as stoplogic (40f, CPU0),
+     g1b and g1d as drive (30f, CPU0). -->
+<SLM:system>
+    <SLM:component name="g1a">
+        <SLM:command>/tmp/samestop-gate/bin/g1a_prio</SLM:command>
+        <SLM:args>/tmp/samestop-gate/logs/g1a.gen</SLM:args>
+        <SLM:priority>40f</SLM:priority>
+        <SLM:runmask>0x1</SLM:runmask>
+        <SLM:repair>restart</SLM:repair>
+        <SLM:stdout iomode="a">/tmp/samestop-gate/logs/g1a.log</SLM:stdout>
+        <SLM:stderr iomode="a">/tmp/samestop-gate/logs/g1a.err</SLM:stderr>
+    </SLM:component>
+    <SLM:component name="g1b">
+        <SLM:command>/tmp/samestop-gate/bin/g1b_disconnect</SLM:command>
+        <SLM:args>server</SLM:args>
+        <SLM:priority>30f</SLM:priority>
+        <SLM:runmask>0x1</SLM:runmask>
+        <SLM:waitfor wait="pathname">/dev/name/local/samestop-gate</SLM:waitfor>
+        <SLM:repair>restart</SLM:repair>
+        <SLM:stdout iomode="a">/tmp/samestop-gate/logs/g1b.log</SLM:stdout>
+        <SLM:stderr iomode="a">/tmp/samestop-gate/logs/g1b.err</SLM:stderr>
+    </SLM:component>
+    <SLM:component name="g1c">
+        <SLM:command>/tmp/samestop-gate/bin/g1c_shm</SLM:command>
+        <SLM:priority>40f</SLM:priority>
+        <SLM:runmask>0x1</SLM:runmask>
+        <SLM:repair>restart</SLM:repair>
+        <SLM:stdout iomode="a">/tmp/samestop-gate/logs/g1c.log</SLM:stdout>
+        <SLM:stderr iomode="a">/tmp/samestop-gate/logs/g1c.err</SLM:stderr>
+    </SLM:component>
+    <SLM:component name="g1d">
+        <SLM:command>/tmp/samestop-gate/bin/g1d_timer</SLM:command>
+        <SLM:priority>30f</SLM:priority>
+        <SLM:runmask>0x1</SLM:runmask>
+        <SLM:waitfor wait="pathname">/dev/name/local/samestop-gate-tick</SLM:waitfor>
+        <SLM:repair>restart</SLM:repair>
+        <SLM:stdout iomode="a">/tmp/samestop-gate/logs/g1d.log</SLM:stdout>
+        <SLM:stderr iomode="a">/tmp/samestop-gate/logs/g1d.err</SLM:stderr>
+    </SLM:component>
+</SLM:system>

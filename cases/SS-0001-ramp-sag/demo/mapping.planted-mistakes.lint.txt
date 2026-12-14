@@ -1,0 +1,31 @@
+### $ samestop lint cases/SS-0001-ramp-sag/demo/mapping.planted-mistakes.yaml recordings/ramp_sag.mcap catalog/samestop-amr_v1.json
+lint cases/SS-0001-ramp-sag/demo/mapping.planted-mistakes.yaml  (drafted_by: hand-written-example)
+  e01 /mission_phase.data                        -> Robot.Mission.Phase              *1                 conf 0.98  unapproved
+  e02 /cmd_vel.linear.x                          -> Robot.Drive.CmdSpeed             *1                 conf 0.96  unapproved
+  e03 /cmd_vel.angular.z                         -> Robot.Drive.CmdYawRate           *1                 conf 0.95  unapproved
+  e04 /odom.pose.pose.position.x                 -> Robot.Pose.X                     *1                 conf 0.98  unapproved
+  e05 /odom.pose.pose.position.y                 -> Robot.Pose.Y                     *1                 conf 0.98  unapproved
+  e06 /odom.pose.pose.orientation                -> Robot.Pose.Yaw                   quat_to_yaw *1     conf 0.97  unapproved
+  e07 /odom.twist.twist.linear.x                 -> Robot.Drive.Speed                *1                 conf 0.97  unapproved
+  e08 /odom.twist.twist.angular.z                -> Robot.Drive.YawRate              *1                 conf 0.96  unapproved
+  e09 /drive_status.motor_current_left           -> Robot.Drive.MotorCurrentLeft     *1                 conf 0.90  unapproved
+  e10 /drive_status.motor_current_right          -> Robot.Drive.MotorCurrentRight    *1                 conf 0.90  unapproved
+  e11 /drive_status.fault_code                   -> Robot.Field.DriveFaultCode       *1                 conf 0.97  unapproved
+  e12 /drive_status.brake_engaged                -> Robot.Field.BrakeEngaged         *1                 conf 0.97  unapproved
+  e13 /battery_state.voltage                     -> Robot.Battery.Voltage            *1                 conf 0.98  unapproved
+  e14 /battery_state.current                     -> Robot.Battery.Current            *1                 conf 0.97  unapproved
+  e15 /battery_state.percentage                  -> Robot.Battery.StateOfCharge      *100               conf 0.98  unapproved
+  e16 /battery_state.temperature                 -> Robot.Battery.Temperature        *1                 conf 0.93  unapproved
+  e17 /fork_state.load_kg                        -> Robot.Payload.Mass               *1                 conf 0.97  unapproved
+  e18 /fork_state.height_m                       -> Robot.Fork.Height                *1                 conf 0.97  unapproved
+  e20 /fork_state.lift_motor_current_a           -> Robot.Fork.LiftCurrent           *1                 conf 0.97  unapproved
+  e21 /safety_status.active_field_set            -> Robot.Safety.FieldSet            *1                 conf 0.98  unapproved
+  e22 /safety_status.protective_field_violated   -> Robot.Safety.ProtectiveFieldViolated *1                 conf 0.97  unapproved
+  e23 /safety_status.warning_field_violated      -> Robot.Safety.WarningFieldViolated *1                 conf 0.98  unapproved
+  e24 /safety_status.estop_pressed               -> Robot.Safety.EStopPressed        *1                 conf 0.97  unapproved
+  e25 /safety_status.scanner_state               -> Robot.Safety.ScannerState        *1                 conf 0.98  unapproved
+  ERROR /fork_state.pallet_detected  UNMAPPED field (bool): map it or ignore it with a reason
+  ERROR e14                          146/4500 samples (3.24 %) would be rejected: {'below min -60.0': 146}; transformed range [-172, -8] vs catalog [-60.0, 400.0]
+  WARN  e16                          4/4500 samples (0.09 %) would be rejected: {'non-finite (NaN/Inf)': 4}; transformed range [31, 32.8] vs catalog [-20, 80]
+  -> 2 errors, 1 warnings
+### exit code 1

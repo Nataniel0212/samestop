@@ -1,0 +1,21 @@
+{
+ "shm": {
+  "shm": "present",
+  "run_id": "b2-059-rs-v2-k1500-t1",
+  "rule": "v2",
+  "generation": 2,
+  "latched": 0,
+  "stop_seq": 0,
+  "reason": "NONE",
+  "low_since_seq": 0,
+  "last_seq": 4499
+ },
+ "qpp": {
+  "Robot/Safety/StopSeq": "0",
+  "Robot/Safety/StopActive": "false",
+  "Robot/Safety/StopReason": "NONE",
+  "Robot/Replay/Seq": "4499",
+  "Robot/Services/StopLogic/Generation": "2",
+  "Robot/Services/StopLogic/Pid": "65736725"
+ }
+}
